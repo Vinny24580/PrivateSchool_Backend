@@ -1,0 +1,6 @@
+@PrivateSchool_HostAddress = http://localhost:5289
+
+GET {{PrivateSchool_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
