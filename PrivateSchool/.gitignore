@@ -1,0 +1,12 @@
+.git/
+.vscode/
+.vs
+obj/
+bin/
+wwwroot/
+.vs/
+internal-nlog-*.txt
+/Properties/PublishProfiles
+/libman.json
+/appsettings.json
+/.github
