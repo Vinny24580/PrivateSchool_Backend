@@ -92,6 +92,7 @@ namespace PrivateSchool.Services.AccountService
             parameters.Add("@StatusCode", model.StatusCode, DbType.Int32);
             parameters.Add("@ServerResponse", model.ServerResponse, DbType.String);
             parameters.Add("@TempId", model.TempId, DbType.Int64);
+            parameters.Add("@UserId", model.UserId, DbType.Int64);
             var result = await _dapperConnection.InsertAsync<ExcuteInsertUpdate>(
             "dbo.sp_SaveOTPLogs",
             parameters,

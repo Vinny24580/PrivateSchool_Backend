@@ -21,5 +21,6 @@ namespace PrivateSchool.Models
         public int StatusCode { get; set; }
         public string ServerResponse { get; set; }
         public long TempId { get; set; }
+        public long UserId { get; set; }
     }
 }

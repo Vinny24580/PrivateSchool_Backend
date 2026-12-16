@@ -73,7 +73,7 @@ namespace PrivateSchool.Controllers
                             if (IsOtpBasedLoginEnabled)
                             {
                                 //redirect LoginViaOtp
-                                bool Otp_Status = await SendLoginOtp(UserDetail.MobileNo1, UserDetail.EmailId);
+                                bool Otp_Status = await SendLoginOtp(UserDetail.MobileNo1, UserDetail.EmailId,UserDetail.UserId);
                                 if (Otp_Status)
                                 {
                                     UserDetail.SessionId = loginLog.SessionId;
@@ -114,9 +114,9 @@ namespace PrivateSchool.Controllers
                                        claims: claims,
                                        signingCredentials: new SigningCredentials(authSigningKey, SecurityAlgorithms.HmacSha256)
                                 );
-                                var jwt = new JwtSecurityTokenHandler().WriteToken(token);
+                                
 
-                                return StatusCode(200, new { Token = token, UserDetails = UserDetail, status = true, response = "Login Successfully", IsValidate = true });
+                                return StatusCode(200, new { Token = new JwtSecurityTokenHandler().WriteToken(token), UserDetails = UserDetail, status = true, response = "Login Successfully", IsValidate = true });
 
                             }
                             
@@ -140,7 +140,7 @@ namespace PrivateSchool.Controllers
             }
         }
 
-        private async Task<bool> SendLoginOtp(string MobileNo1, string EmailId)
+        private async Task<bool> SendLoginOtp(string MobileNo1, string EmailId,long UserId)
         {
             try
             {
@@ -170,7 +170,8 @@ namespace PrivateSchool.Controllers
                             IsProcessed = true,
                             StatusCode = (int)OTP_StatusCodes.New,
                             ServerResponse = mailResponse.ServerResponse,
-                            TempId= TempId
+                            TempId= 22,
+                            UserId= UserId
                         };
                         await _accountService.InsertOTPLogAsync(otp);
                         otpStatus = true;
@@ -241,7 +242,7 @@ namespace PrivateSchool.Controllers
                             ClaimTypes.Role,
                             userDetail.RoleName ?? ""
                         ),
-                        new Claim("SessionId", userDetail.SessionId)
+                        new Claim("SessionId", model.SessionId)
                     };
                     var token = new JwtSecurityToken(
                            issuer: this._configuration["JWT:ValidIssuer"],
@@ -250,9 +251,8 @@ namespace PrivateSchool.Controllers
                            claims: claims,
                            signingCredentials: new SigningCredentials(authSigningKey, SecurityAlgorithms.HmacSha256)
                     );
-                    var jwt = new JwtSecurityTokenHandler().WriteToken(token);
 
-                    return StatusCode(200, new { Token = token, UserDetails= userDetail, status = true, response = "OTP Validate", IsValidate= true });
+                    return StatusCode(200, new { Token = new JwtSecurityTokenHandler().WriteToken(token), UserDetails= userDetail, status = true, response = "OTP Validate", IsValidate= true });
                 }
                 return StatusCode(400, new { status = false, response = "Invaild. Please try again..!", IsValidate = false });
 
