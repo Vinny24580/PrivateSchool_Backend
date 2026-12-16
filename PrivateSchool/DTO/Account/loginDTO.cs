@@ -24,11 +24,15 @@ namespace PrivateSchool.DTO.Account
     {
         [Required(AllowEmptyStrings = false, ErrorMessage = "User name is required..!")]
         public string UserName { get; set; }
+        public string CaptchaTxt { get; set; }
+        public string CaptchaId { get; set; }
     }
     public class ForgotUsernameModel
     {
         [Required(AllowEmptyStrings = false, ErrorMessage = "Token Number is required..!")]
         public string TokenNumber { get; set; }
+        public string CaptchaTxt { get; set; }
+        public string CaptchaId { get; set; }
     }
     public class UserLoginLogs
     {

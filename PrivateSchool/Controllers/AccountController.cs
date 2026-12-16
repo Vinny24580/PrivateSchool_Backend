@@ -7,6 +7,7 @@ using PrivateSchool.DTO.Account;
 using PrivateSchool.Helper;
 using PrivateSchool.Models;
 using PrivateSchool.Services.AccountService;
+using PrivateSchool.Services.CaptchaService;
 using System.IdentityModel.Tokens.Jwt;
 using System.Net;
 using System.Security.Claims;
@@ -24,17 +25,24 @@ namespace PrivateSchool.Controllers
         private readonly ILogger _logger;
         private readonly IConfiguration _configuration;
         private readonly IAccountService _accountService;
-        public AccountController(IAccountService accountService, ILogger<AccountController> logger, IConfiguration configuration)
+        private readonly ICaptchaService _captchaService;
+        public AccountController(ICaptchaService captchaService,IAccountService accountService, ILogger<AccountController> logger, IConfiguration configuration)
         {
             _logger = logger;
             _accountService = accountService;
             _configuration = configuration;
+            _captchaService= captchaService;
         }
         [HttpPost("Login")]
         public async Task<IActionResult> Login(loginDto model)
         {
             try
             {
+                if (!string.IsNullOrEmpty(model.CaptchaId) && !string.IsNullOrEmpty(model.CaptchaTxt))
+                {
+                    if (!_captchaService.Verify(model.CaptchaId, model.CaptchaTxt))
+                        return StatusCode(404, new { status = false, message = "Invalid Captcha", response = new { } });
+                }
                 var result = await _accountService.ValidateUserAsync(model.UserName);
                 if (result != null)
                 {
@@ -52,7 +60,7 @@ namespace PrivateSchool.Controllers
                                 Match match = regex.Match(UserDetail.EmailId);
                                 if (UserDetail.MobileNo1.Length != 10 || UserDetail.MobileNo1.Trim() == "0000000000" || UserDetail.MobileNo1.Trim() == null || UserDetail.EmailId.Length == 0 || UserDetail.EmailId.Trim() == "test@test.com" || UserDetail.EmailId.Trim() == null || match.Success == false)
                                 {
-                                    return StatusCode(200, new { status = true, redirect = "incompleteprofile", response = "InCompleteProfile", RN = UserDetail.RoleName, UD = UserDetail.UserId });
+                                    return StatusCode(200, new { status = true,  response =new { redirect = "incompleteprofile", RN = UserDetail.RoleName, UD = UserDetail.UserId } });
                                 }
                             }
                             string ip_address = HttpContext.Request.HttpContext.Connection.RemoteIpAddress.ToString();
@@ -116,7 +124,7 @@ namespace PrivateSchool.Controllers
                                 );
                                 
 
-                                return StatusCode(200, new { Token = new JwtSecurityTokenHandler().WriteToken(token), UserDetails = UserDetail, status = true, response = "Login Successfully", IsValidate = true });
+                                return StatusCode(200, new {status = true, response =new { Token = new JwtSecurityTokenHandler().WriteToken(token), UserDetails = UserDetail , IsValidate = true }  });
 
                             }
                             
@@ -251,8 +259,8 @@ namespace PrivateSchool.Controllers
                            claims: claims,
                            signingCredentials: new SigningCredentials(authSigningKey, SecurityAlgorithms.HmacSha256)
                     );
-
-                    return StatusCode(200, new { Token = new JwtSecurityTokenHandler().WriteToken(token), UserDetails= userDetail, status = true, response = "OTP Validate", IsValidate= true });
+                    return StatusCode(200, new { status = true, response = new { Token = new JwtSecurityTokenHandler().WriteToken(token), UserDetails = userDetail, IsValidate = true } });
+                   
                 }
                 return StatusCode(400, new { status = false, response = "Invaild. Please try again..!", IsValidate = false });
 
@@ -329,6 +337,11 @@ namespace PrivateSchool.Controllers
         {
             try
             {
+                if (!string.IsNullOrEmpty(model.CaptchaId) && !string.IsNullOrEmpty(model.CaptchaTxt))
+                {
+                    if (!_captchaService.Verify(model.CaptchaId, model.CaptchaTxt))
+                        return StatusCode(404, new { status = false, message = "Invalid Captcha", response = new { } });
+                }
                 UserProfileResponse profile = await _accountService.GetUserDetailsAsync(model.UserName);
                 if (profile != null)
                 {
@@ -396,6 +409,11 @@ namespace PrivateSchool.Controllers
         {
             try
             {
+                if (!string.IsNullOrEmpty(model.CaptchaId) && !string.IsNullOrEmpty(model.CaptchaTxt))
+                {
+                    if (!_captchaService.Verify(model.CaptchaId, model.CaptchaTxt))
+                        return StatusCode(404, new { status = false, message = "Invalid Captcha", response = new { } });
+                }
                 int userid = await _accountService.GetUserIdAsync(model.TokenNumber);
                 if (userid != 0)
                 {

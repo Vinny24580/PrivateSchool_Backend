@@ -1,11 +1,12 @@
-using NLog;
-using NLog.Web;
-using Microsoft.OpenApi;
-using PrivateSchool.Data;
-using PrivateSchool.Services.AccountService;
-using PrivateSchool.Services.CommonService;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi;
+using NLog;
+using NLog.Web;
+using PrivateSchool.Data;
+using PrivateSchool.Services.AccountService;
+using PrivateSchool.Services.CaptchaService;
+using PrivateSchool.Services.CommonService;
 using System.Text;
 
 var logger = NLog.LogManager.Setup().LoadConfigurationFromAppSettings().GetCurrentClassLogger();
@@ -20,6 +21,10 @@ try
     }
     var builder = WebApplication.CreateBuilder(args);
 
+    ///adding logging service using third party library nlog
+    // NLog: Setup NLog for Dependency injection
+    builder.Logging.ClearProviders();
+    builder.Host.UseNLog();
 
     builder.Services.AddCors(options =>
     {
@@ -32,9 +37,11 @@ try
                                           .AllowCredentials(); ;
                           });
     });
+    builder.Services.AddMemoryCache();
     builder.Services.AddScoped<IDapperConnection, DapperConnection>();
     builder.Services.AddTransient<IAccountService, AccountService>();
     builder.Services.AddTransient<ICommonService, CommonService>();
+    builder.Services.AddTransient<ICaptchaService, CaptchaService>();
 
     // Adding Authentication  
     builder.Services.AddAuthentication(options =>
