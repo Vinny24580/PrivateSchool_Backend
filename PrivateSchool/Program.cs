@@ -108,12 +108,13 @@ try
     var app = builder.Build();
     app.UseMiddleware<NLog.Web.NLogRequestPostedBodyMiddleware>(
         new NLog.Web.NLogRequestPostedBodyMiddlewareOptions());
-    if (app.Environment.IsDevelopment())
-    {
-        app.UseSwagger();
-        app.UseSwaggerUI();
-    }
-
+    //if (app.Environment.IsDevelopment())
+    //{
+    //    app.UseSwagger();
+    //    app.UseSwaggerUI();
+    //}
+    app.UseSwagger();
+    app.UseSwaggerUI();
     app.UseHttpsRedirection();
     app.UseRouting();
     app.UseCors(AllowSpecificOrigins);
