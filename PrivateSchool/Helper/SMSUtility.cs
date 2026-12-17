@@ -17,40 +17,45 @@ namespace PrivateSchool.Helper
                 string password = configuration["SmsSettings:SMS_API_PASSWORD"];
                 string senderid = configuration["SmsSettings:SMS_API_SENDER_ID"];
                 string secureKey = configuration["SmsSettings:SMS_API_SECURITY_KEY"];
-                string templateid = "";
+                //string templateid = "";
+                string templateid = configuration[$"DLTTemplates:{TempId}"];
 
-                if (TempId == 1)
-                { templateid = "1407162624590585202"; }
-                else if (TempId == 18)
-                { templateid = "1407162624648134532"; }
-                else if (TempId == 3)
-                { templateid = "1407162624642389592"; }
-                else if (TempId == 19)
-                { templateid = "1407162624636450515"; }
-                else if (TempId == 17)
-                { templateid = "1407162624631829223"; }
-                else if (TempId == 16)
-                { templateid = "1407162624628942459"; }
-                else if (TempId == 11)
-                { templateid = "1407162624625980451"; }
-                else if (TempId == 20)
-                { templateid = "1407162624622890731"; }
-                else if (TempId == 8)
-                { templateid = "1407162624619780692"; }
-                else if (TempId == 7)
-                { templateid = "1407175030960131608"; }        /// given me by Rangi ji on 19 june 2025
-                else if (TempId == 6)
-                { templateid = "1407162624613357988"; }
-                else if (TempId == 21)
-                { templateid = "1407162624609228489"; }
-                else if (TempId == 14)
-                { templateid = "1407162624593464107"; }
-                else if (TempId == 22)
-                { templateid = "1407162624577799919"; }
-                else if (TempId == 23)
-                { templateid = "1407162624651005838"; }
-                else if (TempId == 24)
-                { templateid = "1007420409411714683"; }    //////Add and copy                
+                if (string.IsNullOrWhiteSpace(templateid))
+                {
+                    throw new Exception($"DLT Template ID not configured for TempId: {TempId}");
+                }
+                //if (TempId == 1)
+                //{ templateid = "1407162624590585202"; }
+                //else if (TempId == 18)
+                //{ templateid = "1407162624648134532"; }
+                //else if (TempId == 3)
+                //{ templateid = "1407162624642389592"; }
+                //else if (TempId == 19)
+                //{ templateid = "1407162624636450515"; }
+                //else if (TempId == 17)
+                //{ templateid = "1407162624631829223"; }
+                //else if (TempId == 16)
+                //{ templateid = "1407162624628942459"; }
+                //else if (TempId == 11)
+                //{ templateid = "1407162624625980451"; }
+                //else if (TempId == 20)
+                //{ templateid = "1407162624622890731"; }
+                //else if (TempId == 8)
+                //{ templateid = "1407162624619780692"; }
+                //else if (TempId == 7)
+                //{ templateid = "1407175030960131608"; }        /// given me by Rangi ji on 19 june 2025
+                //else if (TempId == 6)
+                //{ templateid = "1407162624613357988"; }
+                //else if (TempId == 21)
+                //{ templateid = "1407162624609228489"; }
+                //else if (TempId == 14)
+                //{ templateid = "1407162624593464107"; }
+                //else if (TempId == 22)
+                //{ templateid = "1407162624577799919"; }
+                //else if (TempId == 23)
+                //{ templateid = "1407162624651005838"; }
+                //else if (TempId == 24)
+                //{ templateid = "1007420409411714683"; }    //////Add and copy                
 
                 string ApiUrl = configuration["SmsSettings:SMS_API_URL"];
                 Stream dataStream;
