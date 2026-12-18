@@ -1,10 +1,11 @@
-﻿using Microsoft.Data.SqlClient;
-using System.Data.Common;
-using System.Data;
-using System.Transactions;
-using Dapper;
-using static Dapper.SqlMapper;
+﻿using Dapper;
+using Microsoft.Data.SqlClient;
 using PrivateSchool.Models.Response;
+using System.Data;
+using System.Data.Common;
+using System.Threading.Tasks;
+using System.Transactions;
+using static Dapper.SqlMapper;
 namespace PrivateSchool.Data
 {
     public class DapperConnection : IDapperConnection
@@ -29,6 +30,17 @@ namespace PrivateSchool.Data
             using (IDbConnection db = new SqlConnection(_config.GetValue<string>("ConnectionStrings:DefaultConnection")))
             {
                 return db.Execute(
+                    sp,
+                    parms,
+                    commandType: commandType
+                );
+            }
+        }
+        public async Task<int> ExecuteAsync(string sp, DynamicParameters parms, CommandType commandType = CommandType.StoredProcedure)
+        {
+            using (IDbConnection db = new SqlConnection(_config.GetValue<string>("ConnectionStrings:DefaultConnection")))
+            {
+                return await db.ExecuteAsync(
                     sp,
                     parms,
                     commandType: commandType

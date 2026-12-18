@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
+using NLog.Layouts;
 using PrivateSchool.DTO.Account;
 using PrivateSchool.Helper;
 using PrivateSchool.Models;
@@ -112,7 +113,7 @@ namespace PrivateSchool.Controllers
                                         ClaimTypes.Role,
                                         UserDetail.RoleName ?? ""
                                     ),
-
+                                    new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
                                     new Claim("SessionId", loginLog.SessionId)
                                 };
                                 var token = new JwtSecurityToken(
@@ -250,7 +251,8 @@ namespace PrivateSchool.Controllers
                             ClaimTypes.Role,
                             userDetail.RoleName ?? ""
                         ),
-                        new Claim("SessionId", model.SessionId)
+                        new Claim("SessionId", model.SessionId),
+                        new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
                     };
                     var token = new JwtSecurityToken(
                            issuer: this._configuration["JWT:ValidIssuer"],
@@ -467,6 +469,51 @@ namespace PrivateSchool.Controllers
             {
                 this._logger.LogError(ex, "Error in forget username");
                 return StatusCode(500, new { status = false, message = "Server Error", response = new { msg = ex.Message } });
+            }
+        }
+
+        [Authorize]
+        [HttpPost("Logout")]
+        public async Task<IActionResult> Logout()
+        {
+            try
+            {
+                ClaimsIdentity identity = User.Identity as ClaimsIdentity;
+                var userId = identity?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                var sessionId = identity?.FindFirst("SessionId")?.Value;
+                string tokenId = identity?.FindFirst(JwtRegisteredClaimNames.Jti)?.Value;
+                string expiry = identity?.FindFirst(JwtRegisteredClaimNames.Exp)?.Value;
+                if (string.IsNullOrEmpty(userId) ||
+                    string.IsNullOrEmpty(sessionId) ||
+                        string.IsNullOrEmpty(tokenId) ||
+                      string.IsNullOrEmpty(expiry))
+                {
+                    return Unauthorized(new
+                    {
+                        status = false,
+                        message = "Invalid token"
+                    });
+                }
+                // Revoke JWT Token
+                await _accountService.RevokeTokenAsync(tokenId,expiry);
+
+                // login logs logout time update
+                bool result = await _accountService.LogoutAsync(sessionId);
+                if (result)
+                {
+                    return StatusCode(200, new { status = true, response = "Logout Successfully" });
+                  
+                }
+                return StatusCode(400, new { status = false, response = "Logout Failed or Already Logged Out" });
+               
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new
+                {
+                    status = false,
+                    message = "Something went wrong"
+                });
             }
         }
     }

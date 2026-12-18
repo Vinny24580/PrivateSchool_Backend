@@ -257,6 +257,31 @@ namespace PrivateSchool.Services.AccountService
             return result;
         }
 
+        public async Task<bool> LogoutAsync(string sessionId)
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add("@SessionId", sessionId, DbType.String);
+            var result = await _dapperConnection.ExecuteAsync(
+              "dbo.usp_UpdateLogoutLog",
+                parameters,
+              commandType: CommandType.StoredProcedure);
+
+            return result>0;
+        }
+        public async Task<string> RevokeTokenAsync(string TokenId, string expiry)
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add("@TokenId", TokenId, DbType.String);
+            parameters.Add("@ExpiryDate",DateTimeOffset.FromUnixTimeSeconds(
+                    Convert.ToInt64(expiry)).UtcDateTime,DbType.DateTime2);
+            var result = await this._dapperConnection.InsertAsync<ExcuteInsertUpdate>(
+                "sp_RevokeJWTToken",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            );
+            return result.Result;
+        }
+
         #endregion
     }
 }

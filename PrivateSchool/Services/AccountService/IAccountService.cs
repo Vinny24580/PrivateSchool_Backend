@@ -28,6 +28,8 @@ namespace PrivateSchool.Services.AccountService
         Task<string> ResetPasswordAsync(long userid,string randomNumber);
         Task<int> GetUserIdAsync(string TokenNumber);
         Task<UserProfileResponse> GetUserDetailsWithUserIdAsync(long userid);
+        Task<bool> LogoutAsync(string sessionId);
+        Task<string> RevokeTokenAsync(string TokenId, string expiry);
         //Task<LoginResponseModel> LoginAsync(loginDto model,string ipAddress, string userAgent,string sessionId);
         #endregion
     }

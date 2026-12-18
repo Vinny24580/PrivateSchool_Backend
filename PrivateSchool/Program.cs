@@ -1,3 +1,4 @@
+using Dapper;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
@@ -7,6 +8,8 @@ using PrivateSchool.Data;
 using PrivateSchool.Services.AccountService;
 using PrivateSchool.Services.CaptchaService;
 using PrivateSchool.Services.CommonService;
+using System.Data;
+using System.IdentityModel.Tokens.Jwt;
 using System.Text;
 
 var logger = NLog.LogManager.Setup().LoadConfigurationFromAppSettings().GetCurrentClassLogger();
@@ -31,7 +34,7 @@ try
         options.AddPolicy(name: AllowSpecificOrigins,
                           policy =>
                           {
-                              policy.WithOrigins("https://stagingpsapi.hryedumis.gov.in","https://localhost:44389")
+                              policy.WithOrigins("https://stagingpsapi.hryedumis.gov.in","http://localhost:4200")
                                           .AllowAnyHeader()
                                           .AllowAnyMethod()
                                           .AllowCredentials(); ;
@@ -64,6 +67,49 @@ try
             ValidIssuer = builder.Configuration["JWT:ValidIssuer"],
             IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["JWT:Secret"]))
         };
+        // Token Revocation Check
+        options.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = async context =>
+            {
+                var tokenId = context.Principal?
+                    .FindFirst(JwtRegisteredClaimNames.Jti)?.Value;
+
+                if (string.IsNullOrEmpty(tokenId))
+                {
+                    context.Fail("Token ID missing");
+                    return;
+                }
+
+                var connection = context.HttpContext
+                    .RequestServices
+                    .GetRequiredService<IDapperConnection>();
+
+                var parameters = new DynamicParameters();
+
+                parameters.Add("@TokenId", tokenId);
+
+                var isRevoked = await connection.GetAsync<bool>(
+                    @"SELECT CAST(
+                    CASE WHEN EXISTS
+                    (
+                        SELECT 1
+                        FROM dbo.RevokedJWTTokens
+                        WHERE TokenId = @TokenId
+                    )
+                    THEN 1
+                    ELSE 0
+                    END AS BIT)",
+                    parameters,
+                    commandType: CommandType.Text
+                );
+
+                if (isRevoked)
+                {
+                    context.Fail("Token has been revoked");
+                }
+            }
+        };
     });
 
 
@@ -81,10 +127,10 @@ try
         // JWT Bearer Authentication
         c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
         {
-            Description = "Enter your JWT token here.",
-            Name = "Authorization",
             In = ParameterLocation.Header,
-            Type = SecuritySchemeType.Http,
+            Description = "Please insert JWT wiht Bearer into field",
+            Name = "Authorization",
+            Type = SecuritySchemeType.ApiKey,
             Scheme = "bearer",
             BearerFormat = "JWT"
         });
