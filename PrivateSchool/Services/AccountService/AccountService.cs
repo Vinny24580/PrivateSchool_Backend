@@ -51,12 +51,14 @@ namespace PrivateSchool.Services.AccountService
             commandType: CommandType.StoredProcedure);
             return result.Result;
         }
-        public async Task<string> UpdateEmailResponseAsync(long Id, bool IsProcessed, string ServerResponse, int StatusCode)
+        public async Task<string> UpdateEmailResponseAsync(long Id,string Body,string Subject, bool IsProcessed, string ServerResponse, int StatusCode)
         {
             var parameters = new DynamicParameters();
             parameters.Add("@Id", Id, DbType.Int64);
             parameters.Add("@IsProcessed", IsProcessed, DbType.Boolean);
             parameters.Add("@ServerResponse", ServerResponse, DbType.String);
+            parameters.Add("@Body", Body, DbType.String);
+            parameters.Add("@Subject", Subject, DbType.String);
             parameters.Add("@StatusCode", StatusCode, DbType.Int32);
             var result = await _dapperConnection.UpdateAsync<ExcuteInsertUpdate>(
              "dbo.sp_UpdateEmailRepsonse",

@@ -8,6 +8,7 @@ using PrivateSchool.Data;
 using PrivateSchool.Services.AccountService;
 using PrivateSchool.Services.CaptchaService;
 using PrivateSchool.Services.CommonService;
+using PrivateSchool.Services.Form1Service;
 using System.Data;
 using System.IdentityModel.Tokens.Jwt;
 using System.Text;
@@ -45,6 +46,7 @@ try
     builder.Services.AddTransient<IAccountService, AccountService>();
     builder.Services.AddTransient<ICommonService, CommonService>();
     builder.Services.AddTransient<ICaptchaService, CaptchaService>();
+    builder.Services.AddTransient<IForm1Service, Form1Service>();
 
     // Adding Authentication  
     builder.Services.AddAuthentication(options =>

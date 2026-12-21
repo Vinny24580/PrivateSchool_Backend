@@ -12,7 +12,7 @@ namespace PrivateSchool.DTO.Account
 
         [StringLength(maximumLength: 250, MinimumLength = 0, ErrorMessage = "Middle name length should be less than 50")]
         [Display(Name = "Middle name")]
-        public string MiddleName { get; set; }
+        public string? MiddleName { get; set; }
 
         [Required(ErrorMessage = "Last name is required..!")]
         [StringLength(maximumLength: 250, MinimumLength = 2, ErrorMessage = "Last name length should be between 2 to 50")]
@@ -26,7 +26,7 @@ namespace PrivateSchool.DTO.Account
 
         [StringLength(maximumLength: 10, MinimumLength = 10, ErrorMessage = "Mobile number length should be 10")]
         [Display(Name = "Secondary mobile no.")]
-        public string MobileNo2 { get; set; }
+        public string? MobileNo2 { get; set; }
 
         [Required(ErrorMessage = "Email id is required..!")]
         [DataType(DataType.EmailAddress)]
@@ -40,11 +40,11 @@ namespace PrivateSchool.DTO.Account
 
         [StringLength(maximumLength: 500, MinimumLength = 0, ErrorMessage = "Address length should be between 1 to 500")]
         [Display(Name = "Address line 2")]
-        public string AddressLine2 { get; set; }
+        public string? AddressLine2 { get; set; }
 
         [StringLength(maximumLength: 500, MinimumLength = 0, ErrorMessage = "Address length should be between 1 to 500")]
         [Display(Name = "Address line 3")]
-        public string AddressLine3 { get; set; }
+        public string? AddressLine3 { get; set; }
 
         [Required(AllowEmptyStrings = false)]
         public int StateLGDCode { get; set; }
@@ -57,6 +57,8 @@ namespace PrivateSchool.DTO.Account
         [Required(ErrorMessage = "Select School Exit or Not !")]
         [Display(Name = "IsExistSchool :")]
         public bool IsExistSchoolCategory { get; set; }
+        public string CaptchaTxt { get; set; }
+        public string CaptchaId { get; set; }
     }
     public class UserRegisterResponse
     {

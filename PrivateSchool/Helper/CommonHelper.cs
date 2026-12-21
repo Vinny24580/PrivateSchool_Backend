@@ -1,4 +1,6 @@
-﻿using System.Security.Cryptography;
+﻿using System.ComponentModel.DataAnnotations;
+using System.Reflection;
+using System.Security.Cryptography;
 using System.Text;
 
 namespace PrivateSchool.Helper
@@ -109,6 +111,14 @@ namespace PrivateSchool.Helper
         {
             public string Hash { get; set; }
             public string Salt { get; set; }
+        }
+        public static string GetDisplayName(Enum enumValue)
+        {
+            return enumValue.GetType()
+                .GetMember(enumValue.ToString())
+                .FirstOrDefault()?
+                .GetCustomAttribute<DisplayAttribute>()?
+                .GetName() ?? enumValue.ToString();
         }
     }
 }

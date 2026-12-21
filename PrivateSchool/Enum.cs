@@ -1,4 +1,6 @@
-﻿namespace PrivateSchool
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace PrivateSchool
 {
     public enum EMAIL_TYPE
     {
@@ -44,4 +46,20 @@
         Expired = 2,
         Error = 3,
     }
+    public enum ExtendedYesNoEnum
+    {
+        [Display(Name = "Yes")]
+        Yes = 1,
+
+        [Display(Name = "No")]
+        No = 0,
+
+        [Display(Name = "-N.A-")]
+        NA = 2
+    }
+    public enum AppFormId
+    {
+        Form1=1
+    }
+
 }

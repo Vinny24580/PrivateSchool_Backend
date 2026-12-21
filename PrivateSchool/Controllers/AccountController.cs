@@ -280,6 +280,11 @@ namespace PrivateSchool.Controllers
         {
             try
             {
+                if (!string.IsNullOrEmpty(model.CaptchaId) && !string.IsNullOrEmpty(model.CaptchaTxt))
+                {
+                    if (!_captchaService.Verify(model.CaptchaId, model.CaptchaTxt))
+                        return StatusCode(404, new { status = false, message = "Invalid Captcha", response = new { } });
+                }
                 if (!ModelState.IsValid)
                 {
                     return StatusCode(400, new { status = false, response = "Fill required field!" });
@@ -304,7 +309,7 @@ namespace PrivateSchool.Controllers
                     MailBody = MailBody.Replace("{Password}", result.Password ?? "");
                     EmailSMSResponse mailResponse = EmailUtility.EMAIL_Single(_configuration["EmailSettings:EMAIL_SMTP_NETWORK_USERNAME"], model.EmailId, template.Subject, MailBody, _configuration);
                     int MailStatusCode = mailResponse.StatusCode == 1 ? (int)EMAIL_StatusCodes.Sent : (int)EMAIL_StatusCodes.Error;
-                    await _accountService.UpdateEmailResponseAsync(result.EmailQueueId, true, mailResponse.ServerResponse, MailStatusCode);
+                    await _accountService.UpdateEmailResponseAsync(result.EmailQueueId, MailBody, template.Subject,true, mailResponse.ServerResponse, MailStatusCode);
                     return StatusCode(200, new { status = true, response = result.Result });
                 }
 

@@ -9,7 +9,7 @@ namespace PrivateSchool.Services.AccountService
         #region Common 
         Task<EmailTemplateModel> GetEmailTemplate(int templateCode,string templateType);
         Task<string> InsertEmailLogAsync(string MailTo, string MailFrom, string MailSubject, string MailBody,int EmailType, bool IsProcessed,string ServerResponse,int StatusCode);
-        Task<string> UpdateEmailResponseAsync(long Id,bool IsProcessed,string ServerResponse,int StatusCode);
+        Task<string> UpdateEmailResponseAsync(long Id, string Body, string Subject, bool IsProcessed,string ServerResponse,int StatusCode);
         Task<string> InsertSMSLogAsync(string PhoneTo, int SmsType, string Message, int TID, bool IsProcessed, string ServerResponse, int StatusCode);
         Task<string> InsertOTPLogAsync(OTP model);
         #endregion
