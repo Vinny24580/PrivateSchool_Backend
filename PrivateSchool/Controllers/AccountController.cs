@@ -86,7 +86,7 @@ namespace PrivateSchool.Controllers
                                 if (Otp_Status)
                                 {
                                     UserDetail.SessionId = loginLog.SessionId;
-                                    return StatusCode(200, new { status = true, response = UserDetail });
+                                    return StatusCode(200, new { status = true, response = UserDetail, OtpBasedLogin= IsOtpBasedLoginEnabled });
                                 }
                                 else
                                 {
@@ -125,7 +125,7 @@ namespace PrivateSchool.Controllers
                                 );
                                 
 
-                                return StatusCode(200, new {status = true, response =new { Token = new JwtSecurityTokenHandler().WriteToken(token), UserDetails = UserDetail , IsValidate = true }  });
+                                return StatusCode(200, new {status = true, response =new { Token = new JwtSecurityTokenHandler().WriteToken(token), UserDetails = UserDetail , IsValidate = true, OtpBasedLogin = IsOtpBasedLoginEnabled }  });
 
                             }
                             
