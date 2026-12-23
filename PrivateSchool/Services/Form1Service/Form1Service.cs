@@ -20,8 +20,8 @@ namespace PrivateSchool.Services.Form1Service
             _configuration = configuration;
         }
 
-       
 
+        #region Common Form1
         public async Task<SideBarData> GetSideBarDataAsync(int appFormId)
         {
             var parameters = new DynamicParameters();
@@ -50,7 +50,9 @@ namespace PrivateSchool.Services.Form1Service
 
             return result.ToList();
         }
-        #region Save Form
+        #endregion
+
+        #region General Detail
         public async Task<ResultMessage<long>> SaveGeneralDetailsAsync(Form1GeneralDetailsDto model, int AppFormId, long userId, string ipAddress)
         {
             var parameters = new DynamicParameters();
@@ -98,7 +100,6 @@ namespace PrivateSchool.Services.Form1Service
             return result;
 
         }
-
         public async Task<dynamic?> GetForm1SectionDetailsAsync(long appId, int appFormId, long userId, string headCode)
         {
             var parameters = new DynamicParameters();
@@ -112,6 +113,10 @@ namespace PrivateSchool.Services.Form1Service
               commandType: CommandType.StoredProcedure);
             return result;
         }
+
+        #endregion
+
+        #region Mgmt Committe
         public async Task<string> SaveMgmtCommitteeAsync(Form1PartMgmtComm model)
         {
             var parameters = new DynamicParameters();
@@ -122,18 +127,16 @@ namespace PrivateSchool.Services.Form1Service
             parameters.Add("@RegiAuth", model.RegiAuth, DbType.String);
             parameters.Add("@RegiDate", model.RegiDate, DbType.String);
             parameters.Add("@IsCompoMgmtComm", model.IsCompoMgmtComm, DbType.Boolean);
-            parameters.Add("@NoOfMember",model.IsCompoMgmtComm ? model.NoOfMember : 0,DbType.Int32);
-            parameters.Add("@IsSocityRunningAnywhereElse",model.IsSocityRunningAnywhereElse,DbType.Boolean);
-            parameters.Add("@DetailsSocityRunningAnywhereElse",model.DetailsSocityRunningAnywhereElse,DbType.String);
+            parameters.Add("@NoOfMember", model.IsCompoMgmtComm ? model.NoOfMember : 0, DbType.Int32);
+            parameters.Add("@IsSocityRunningAnywhereElse", model.IsSocityRunningAnywhereElse, DbType.Boolean);
+            parameters.Add("@DetailsSocityRunningAnywhereElse", model.DetailsSocityRunningAnywhereElse, DbType.String);
             var result = await this._dapperConnection.InsertAsync<ExcuteInsertUpdate>(
                "dbo.SP_SaveForm1_ManagingCommitte",
                  parameters,
                commandType: CommandType.StoredProcedure);
             return result.Result;
         }
-
-
-        public async Task<string> SaveMgmtCommitteeMembersAsync(MgmtCommitteeMemberDto model,int AppFormId)
+        public async Task<string> SaveMgmtCommitteeMembersAsync(MgmtCommitteeMemberDto model, int AppFormId)
         {
             var parameters = new DynamicParameters();
             parameters.Add("@AppId", model.AppId, DbType.Int64);
@@ -159,7 +162,6 @@ namespace PrivateSchool.Services.Form1Service
               commandType: CommandType.StoredProcedure);
             return result.ToList();
         }
-
         public async Task<string> DeleteMgmtCommMember(RemoveCommitteeMemberDto model)
         {
             var parameters = new DynamicParameters();
@@ -167,6 +169,52 @@ namespace PrivateSchool.Services.Form1Service
             parameters.Add("@PSMgmtCommListId", model.PSMgmtCommListId, DbType.Int64);
             var result = await this._dapperConnection.UpdateAsync<ExcuteInsertUpdate>(
              "dbo.SP_RemoveCommitteeMember",
+               parameters,
+             commandType: CommandType.StoredProcedure);
+            return result.Result;
+        }
+        #endregion
+
+        #region Land Details
+        public async Task<string> SaveLandDetailsAsync(Form1LandDetailDto model)
+        {
+            var parameters = new DynamicParameters();
+
+            parameters.Add("@AppId", model.AppId, DbType.Int64);
+            parameters.Add("@TotalArea", model.TotalArea, DbType.Decimal);
+            parameters.Add("@IsPlayground", model.IsPlayground, DbType.Boolean);
+            parameters.Add("@PlaygroundArea", model.PlaygroundArea, DbType.Decimal);
+            parameters.Add("@PlaygroundDistance", model.PlaygroundDistance, DbType.Decimal);
+
+            parameters.Add("@OwnerType", model.OwnerType, DbType.Int32);
+            parameters.Add("@OwnerName", model.OwnerName, DbType.String);
+            parameters.Add("@IsOwnerhipDocAttached", model.IsOwnerhipDocAttached, DbType.Boolean);
+
+            parameters.Add("@LessorName", model.LessorName, DbType.String);
+            parameters.Add("@Address1", model.Address1, DbType.String);
+            parameters.Add("@Address2", model.Address2, DbType.String);
+            parameters.Add("@Address3", model.Address3, DbType.String);
+
+            parameters.Add("@Country", model.Country, DbType.Int64);
+            parameters.Add("@LessorState", model.LessorState, DbType.Int64);
+            parameters.Add("@LessorDistrict", model.LessorDistrict, DbType.Int64);
+            parameters.Add("@LessorZipCode", model.LessorZipCode, DbType.String);
+
+            parameters.Add("@LesseeName", model.LesseeName, DbType.String);
+            parameters.Add("@IsAuhorized", model.IsAuhorized, DbType.Boolean);
+            parameters.Add("@IsResolutionAttached", model.IsResolutionAttached, DbType.Boolean);
+
+            parameters.Add("@Khewat", model.Khewat, DbType.String);
+            parameters.Add("@KhasraNo", model.KhasraNo, DbType.String);
+            parameters.Add("@Killa", model.Killa, DbType.String);
+            parameters.Add("@PlotNo", model.PlotNo, DbType.String);
+
+            parameters.Add("@IsOnePatch", model.IsOnePatch, DbType.Boolean);
+            parameters.Add("@NoOfPatch", model.NoOfPatch, DbType.Int32);
+            parameters.Add("@IsSizraAttached", model.IsSizraAttached, DbType.Boolean);
+            parameters.Add("@IsEaslyApproachable", model.IsEaslyApproachable, DbType.Boolean);
+            var result = await this._dapperConnection.InsertAsync<ExcuteInsertUpdate>(
+             "dbo.SP_SaveForm1_LandDetails",
                parameters,
              commandType: CommandType.StoredProcedure);
             return result.Result;

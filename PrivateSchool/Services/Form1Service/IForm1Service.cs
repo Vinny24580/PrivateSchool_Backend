@@ -6,16 +6,26 @@ namespace PrivateSchool.Services.Form1Service
 {
     public interface IForm1Service
     {
+        #region Common Form1
         Task<List<DrodownResponseModel>> LoadDropdownAsync(string operationType);
         Task<SideBarData> GetSideBarDataAsync(int appFormId);
+        #endregion
 
-        #region Save Form
+        #region General Detail
         Task<ResultMessage<long>> SaveGeneralDetailsAsync(Form1GeneralDetailsDto model,int AppFormId, long userId,string ipAddress);
         Task<dynamic?> GetForm1SectionDetailsAsync(long appId, int appFormId, long userId, string headCode);
+
+        #endregion
+
+        #region Mgmt Committe
         Task<string> SaveMgmtCommitteeAsync(Form1PartMgmtComm model);
         Task<string> SaveMgmtCommitteeMembersAsync(MgmtCommitteeMemberDto model, int AppFormId);
         Task<List<MgmtCommitteeMemberResponse>> GetMgmtCommMemberAsync(long AppId);
         Task<string> DeleteMgmtCommMember(RemoveCommitteeMemberDto model);
+        #endregion
+
+        #region Land Details
+        Task<string> SaveLandDetailsAsync(Form1LandDetailDto model);
         #endregion
     }
 }

@@ -26,7 +26,7 @@ namespace PrivateSchool.Controllers
             _form1Service = form1Service;
         }
 
-        #region Dropdown Form1
+        #region Common Form1
         [HttpGet("GetApplicationType")]
         public async Task<IActionResult> GetApplicationType()
         {
@@ -187,9 +187,23 @@ namespace PrivateSchool.Controllers
                 return StatusCode(500, new { status = false, message = "Server Error", response = new { msg = ex.Message } });
             }
         }
+        [HttpGet("GetOwnerType")]
+        public async Task<IActionResult> GetOwnerType()
+        {
+            try
+            {
+                var result = await _form1Service.LoadDropdownAsync("ownertype");
+                return StatusCode(200, new { status = true, response = result });
+            }
+            catch (Exception ex)
+            {
+                this._logger.LogError(ex, "Error in get owner type");
+                return StatusCode(500, new { status = false, message = "Server Error", response = new { msg = ex.Message } });
+            }
+        }
         #endregion
 
-        #region Save Form
+        #region General Detail
 
         [HttpPost("SaveGeneralDetails")]
         public async Task<IActionResult> SaveGeneralDetails(Form1GeneralDetailsDto model)
@@ -214,7 +228,7 @@ namespace PrivateSchool.Controllers
                 string ip_address = HttpContext.Request.HttpContext.Connection.RemoteIpAddress.ToString();
                 var result = await _form1Service.SaveGeneralDetailsAsync(model, (int)AppFormId.Form1, Convert.ToInt64(UserId), ip_address);
                 long appId = long.TryParse(result?.Result, out long id) ? id : 0;
-                if (result?.Message== "Success")
+                if (result?.Message == "Success")
                 {
                     return StatusCode(200, new { status = true, response = new { AppId = appId, Message = result?.Message } });
                 }
@@ -228,7 +242,7 @@ namespace PrivateSchool.Controllers
         }
 
         [HttpGet("GetForm1SectionDetails")]
-        public async Task<IActionResult> GetForm1SectionDetails(long AppId,string headCode)
+        public async Task<IActionResult> GetForm1SectionDetails(long AppId, string headCode)
         {
             try
             {
@@ -244,6 +258,11 @@ namespace PrivateSchool.Controllers
             }
         }
 
+
+
+        #endregion
+
+        #region Mgmt Committe
 
         [HttpPost("SaveManagingCommittee")]
         public async Task<IActionResult> SaveManagingCommittee(Form1PartMgmtComm model)
@@ -341,5 +360,43 @@ namespace PrivateSchool.Controllers
             }
         }
         #endregion
+
+        #region Land Details
+
+        [HttpPost("SaveLandDetails")]
+        public async Task<IActionResult> SaveLandDetails(Form1LandDetailDto model)
+        {
+            try
+            {
+                if (!ModelState.IsValid)
+                {
+                    var errorMessage = ModelState.Values
+                        .SelectMany(v => v.Errors)
+                        .Select(e => e.ErrorMessage)
+                        .FirstOrDefault();
+
+                    return StatusCode(400, new
+                    {
+                        status = false,
+                        response = errorMessage
+                    });
+                }
+                var result = await _form1Service.SaveLandDetailsAsync(model);
+                if (result == "Success")
+                {
+                    return StatusCode(200, new { status = true, response = result });
+                }
+                return StatusCode(200, new { status = false, response = result });
+            }
+            catch (Exception ex)
+            {
+                this._logger.LogError(ex, "Error in save form 1 land Details");
+                return StatusCode(500, new { status = false, message = "Server Error", response = new { msg = ex.Message } });
+            }
+        }
+        #endregion
+
+
+
     }
 }
