@@ -2,9 +2,12 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using PrivateSchool.DTO.Form1;
 using PrivateSchool.Helper;
 using PrivateSchool.Models;
 using PrivateSchool.Services.Form1Service;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
 
 namespace PrivateSchool.Controllers
 {
@@ -23,6 +26,7 @@ namespace PrivateSchool.Controllers
             _form1Service = form1Service;
         }
 
+        #region Dropdown Form1
         [HttpGet("GetApplicationType")]
         public async Task<IActionResult> GetApplicationType()
         {
@@ -183,5 +187,159 @@ namespace PrivateSchool.Controllers
                 return StatusCode(500, new { status = false, message = "Server Error", response = new { msg = ex.Message } });
             }
         }
+        #endregion
+
+        #region Save Form
+
+        [HttpPost("SaveGeneralDetails")]
+        public async Task<IActionResult> SaveGeneralDetails(Form1GeneralDetailsDto model)
+        {
+            try
+            {
+                if (!ModelState.IsValid)
+                {
+                    var errorMessage = ModelState.Values
+                        .SelectMany(v => v.Errors)
+                        .Select(e => e.ErrorMessage)
+                        .FirstOrDefault();
+
+                    return StatusCode(400, new
+                    {
+                        status = false,
+                        response = errorMessage
+                    });
+                }
+                ClaimsIdentity identity = User.Identity as ClaimsIdentity;
+                string UserId = identity.Claims.Where(c => c.Type == ClaimTypes.NameIdentifier).FirstOrDefault().Value;
+                string ip_address = HttpContext.Request.HttpContext.Connection.RemoteIpAddress.ToString();
+                var result = await _form1Service.SaveGeneralDetailsAsync(model, (int)AppFormId.Form1, Convert.ToInt64(UserId), ip_address);
+                long appId = long.TryParse(result?.Result, out long id) ? id : 0;
+                if (result?.Message== "Success")
+                {
+                    return StatusCode(200, new { status = true, response = new { AppId = appId, Message = result?.Message } });
+                }
+                return StatusCode(200, new { status = false, response = new { AppId = appId, Message = result?.Message } });
+            }
+            catch (Exception ex)
+            {
+                this._logger.LogError(ex, "Error in save form 1 generalDetails");
+                return StatusCode(500, new { status = false, message = "Server Error", response = new { msg = ex.Message } });
+            }
+        }
+
+        [HttpGet("GetForm1SectionDetails")]
+        public async Task<IActionResult> GetForm1SectionDetails(long AppId,string headCode)
+        {
+            try
+            {
+                ClaimsIdentity identity = User.Identity as ClaimsIdentity;
+                string UserId = identity.Claims.Where(c => c.Type == ClaimTypes.NameIdentifier).FirstOrDefault().Value;
+                var result = await _form1Service.GetForm1SectionDetailsAsync(AppId, (int)AppFormId.Form1, Convert.ToInt64(UserId), headCode);
+                return StatusCode(200, new { status = true, response = result });
+            }
+            catch (Exception ex)
+            {
+                this._logger.LogError(ex, "Error in get form 1 get general details");
+                return StatusCode(500, new { status = false, message = "Server Error", response = new { msg = ex.Message } });
+            }
+        }
+
+
+        [HttpPost("SaveManagingCommittee")]
+        public async Task<IActionResult> SaveManagingCommittee(Form1PartMgmtComm model)
+        {
+            try
+            {
+                if (!ModelState.IsValid)
+                {
+                    var errorMessage = ModelState.Values
+                        .SelectMany(v => v.Errors)
+                        .Select(e => e.ErrorMessage)
+                        .FirstOrDefault();
+
+                    return StatusCode(400, new
+                    {
+                        status = false,
+                        response = errorMessage
+                    });
+                }
+                var result = await _form1Service.SaveMgmtCommitteeAsync(model);
+                if (result == "Success")
+                {
+                    return StatusCode(200, new { status = true, response = result });
+                }
+                return StatusCode(200, new { status = false, response = result });
+            }
+            catch (Exception ex)
+            {
+                this._logger.LogError(ex, "Error in save form 1 managing committee");
+                return StatusCode(500, new { status = false, message = "Server Error", response = new { msg = ex.Message } });
+            }
+        }
+
+        [HttpPost("SaveManagingCommitteeMember")]
+        public async Task<IActionResult> SaveManagingCommitteeMember(MgmtCommitteeMemberDto model)
+        {
+            try
+            {
+                if (!ModelState.IsValid)
+                {
+                    var errorMessage = ModelState.Values
+                        .SelectMany(v => v.Errors)
+                        .Select(e => e.ErrorMessage)
+                        .FirstOrDefault();
+
+                    return StatusCode(400, new
+                    {
+                        status = false,
+                        response = errorMessage
+                    });
+                }
+                var result = await _form1Service.SaveMgmtCommitteeMembersAsync(model, (int)AppFormId.Form1);
+                if (result == "Success")
+                {
+                    return StatusCode(200, new { status = true, response = result });
+                }
+                return StatusCode(200, new { status = false, response = result });
+            }
+            catch (Exception ex)
+            {
+                this._logger.LogError(ex, "Error in save form 1 managing committee member");
+                return StatusCode(500, new { status = false, message = "Server Error", response = new { msg = ex.Message } });
+            }
+        }
+        [HttpGet("GetManagingCommitteeMembers")]
+        public async Task<IActionResult> GetManagingCommitteeMembers(long AppId)
+        {
+            try
+            {
+                var result = await _form1Service.GetMgmtCommMemberAsync(AppId);
+                return StatusCode(200, new { status = true, response = result });
+            }
+            catch (Exception ex)
+            {
+                this._logger.LogError(ex, "Error in get form 1 managing committee member");
+                return StatusCode(500, new { status = false, message = "Server Error", response = new { msg = ex.Message } });
+            }
+        }
+        [HttpPost("RemoveManagingCommitteeMember")]
+        public async Task<IActionResult> RemoveManagingCommitteeMember(RemoveCommitteeMemberDto model)
+        {
+            try
+            {
+                var result = await _form1Service.DeleteMgmtCommMember(model);
+                if (result == "Success")
+                {
+                    return StatusCode(200, new { status = true, response = result });
+                }
+                return StatusCode(200, new { status = false, response = result });
+            }
+            catch (Exception ex)
+            {
+                this._logger.LogError(ex, "Error in remove managing committee member");
+                return StatusCode(500, new { status = false, message = "Server Error", response = new { msg = ex.Message } });
+            }
+        }
+        #endregion
     }
 }

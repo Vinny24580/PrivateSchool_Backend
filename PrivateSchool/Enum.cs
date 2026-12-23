@@ -61,5 +61,12 @@ namespace PrivateSchool
     {
         Form1=1
     }
+    public enum SchoolStream
+    {
+        Arts=1,
+        Commerce=2,
+        Science=3
+    }
+    
 
 }

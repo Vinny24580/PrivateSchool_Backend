@@ -61,7 +61,7 @@ namespace PrivateSchool.Controllers
                                 Match match = regex.Match(UserDetail.EmailId);
                                 if (UserDetail.MobileNo1.Length != 10 || UserDetail.MobileNo1.Trim() == "0000000000" || UserDetail.MobileNo1.Trim() == null || UserDetail.EmailId.Length == 0 || UserDetail.EmailId.Trim() == "test@test.com" || UserDetail.EmailId.Trim() == null || match.Success == false)
                                 {
-                                    return StatusCode(200, new { status = true,  response =new { redirect = "incompleteprofile", RN = UserDetail.RoleName, UD = UserDetail.UserId } });
+                                    return StatusCode(200, new { status = true,  response =new { IsInCompleteProfile = true, RoleName = UserDetail.RoleName, UserId = UserDetail.UserId } });
                                 }
                             }
                             string ip_address = HttpContext.Request.HttpContext.Connection.RemoteIpAddress.ToString();
@@ -86,7 +86,7 @@ namespace PrivateSchool.Controllers
                                 if (Otp_Status)
                                 {
                                     UserDetail.SessionId = loginLog.SessionId;
-                                    return StatusCode(200, new { status = true, response = UserDetail, OtpBasedLogin= IsOtpBasedLoginEnabled });
+                                    return StatusCode(200, new { status = true, response = UserDetail, OtpBasedLogin= IsOtpBasedLoginEnabled, IsInCompleteProfile = false });
                                 }
                                 else
                                 {
@@ -123,9 +123,9 @@ namespace PrivateSchool.Controllers
                                        claims: claims,
                                        signingCredentials: new SigningCredentials(authSigningKey, SecurityAlgorithms.HmacSha256)
                                 );
-                                
+                                UserDetail.SessionId = loginLog.SessionId;
 
-                                return StatusCode(200, new {status = true, response =new { Token = new JwtSecurityTokenHandler().WriteToken(token), UserDetails = UserDetail , IsValidate = true, OtpBasedLogin = IsOtpBasedLoginEnabled }  });
+                                return StatusCode(200, new {status = true, response =new { Token = new JwtSecurityTokenHandler().WriteToken(token), UserDetails = UserDetail , IsValidate = true, OtpBasedLogin = IsOtpBasedLoginEnabled, IsInCompleteProfile = false }  });
 
                             }
                             
@@ -280,6 +280,19 @@ namespace PrivateSchool.Controllers
         {
             try
             {
+                if (!ModelState.IsValid)
+                {
+                    var errorMessage = ModelState.Values
+                        .SelectMany(v => v.Errors)
+                        .Select(e => e.ErrorMessage)
+                        .FirstOrDefault();
+
+                    return StatusCode(400, new
+                    {
+                        status = false,
+                        response = errorMessage
+                    });
+                }
                 if (!string.IsNullOrEmpty(model.CaptchaId) && !string.IsNullOrEmpty(model.CaptchaTxt))
                 {
                     if (!_captchaService.Verify(model.CaptchaId, model.CaptchaTxt))
