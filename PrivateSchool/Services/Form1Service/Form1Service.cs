@@ -5,6 +5,7 @@ using PrivateSchool.Models;
 using PrivateSchool.Models.Response;
 using System.Data;
 using System.Reflection;
+using System.Text.Json;
 using static PrivateSchool.Data.DapperConnection;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 
@@ -33,8 +34,6 @@ namespace PrivateSchool.Services.Form1Service
 
             return new SideBarData
             {
-                Percentage = result.FirstOrDefault()?.Percentage ?? 0,
-                LastUpdated = result.FirstOrDefault()?.LastUpdated ?? "",
                 SideBarHeads = result
             };
         }
@@ -215,6 +214,112 @@ namespace PrivateSchool.Services.Form1Service
             parameters.Add("@IsEaslyApproachable", model.IsEaslyApproachable, DbType.Boolean);
             var result = await this._dapperConnection.InsertAsync<ExcuteInsertUpdate>(
              "dbo.SP_SaveForm1_LandDetails",
+               parameters,
+             commandType: CommandType.StoredProcedure);
+            return result.Result;
+        }
+        public async Task<string> SaveBuildingDetailsAsync(Form1BuildingDetailDto model)
+        {
+            var parameters = new DynamicParameters();
+
+            parameters.Add("@AppId", model.AppId, DbType.Int64);
+
+            parameters.Add("@IsPlanAttached", model.IsPlanAttached, DbType.Boolean);
+            parameters.Add("@CoveredArea", model.CoveredArea, DbType.Decimal);
+            parameters.Add("@GroundCoverage", model.GroundCoverage, DbType.Decimal);
+            parameters.Add("@CoveredPercentage", model.CoveredPercentage, DbType.Decimal);
+            parameters.Add("@TotalCoveredArea", model.TotalCoveredArea, DbType.Decimal);
+            parameters.Add("@FAR", model.FAR, DbType.String);
+
+            parameters.Add("@TotalRooms", model.TotalRooms, DbType.Int32);
+            parameters.Add("@NoOfClassRooms", model.NoOfClassRooms, DbType.Int32);
+
+            parameters.Add("@SizeNewSchool", model.SizeNewSchool, DbType.String);
+            parameters.Add("@SizeExistingSchool", model.SizeExistingSchool, DbType.String);
+
+            parameters.Add("@IsStairsNewSchool", model.IsStairsNewSchool, DbType.Boolean);
+            parameters.Add("@StairSizeNewSchool", model.StairSizeNewSchool, DbType.String);
+
+            parameters.Add("@IsStairsExistingSchool", model.IsStairsExistingSchool, DbType.Boolean);
+            parameters.Add("@StairSizeExistingSchool", model.StairSizeExistingSchool, DbType.String);
+
+            parameters.Add("@IsRampNewSchool", model.IsRampNewSchool, DbType.Boolean);
+            parameters.Add("@RampSizeNewSchool", model.RampSizeNewSchool, DbType.String);
+
+            parameters.Add("@IsRampExistingSchool", model.IsRampExistingSchool, DbType.Boolean);
+            parameters.Add("@RampSizeExistingSchool", model.RampSizeExistingSchool, DbType.String);
+
+            parameters.Add("@Laboratory", model.Laboratory, DbType.String);
+
+            parameters.Add("@IsDirinkingWaterFacility",model.IsDirinkingWaterFacility, DbType.Boolean);
+
+            parameters.Add("@ModeOfSupply", model.ModeOfSupply, DbType.String);
+
+            parameters.Add("@IsSeparateToilets", model.IsSeparateToilets, DbType.Boolean);
+            parameters.Add("@NoOfToiletsGirls", model.NoOfToiletsGirls, DbType.Int32);
+            parameters.Add("@NoOfToiletsBoys", model.NoOfToiletsBoys, DbType.Int32);
+
+            parameters.Add("@IsLibraryProvision", model.IsLibraryProvision, DbType.Int32);
+            parameters.Add("@NoOfBooks", model.NoOfBooks, DbType.Int32);
+
+            // Dynamic Other Rooms
+            var dt = new DataTable();
+
+            dt.Columns.Add("RoomType", typeof(string));
+            dt.Columns.Add("Lentered", typeof(bool));
+            dt.Columns.Add("Length", typeof(string));
+            dt.Columns.Add("Breadth", typeof(string));
+            dt.Columns.Add("Height", typeof(string));
+            foreach (var room in model.OtherRooms)
+            {
+                dt.Rows.Add(
+                    room.RoomType,
+                    room.Lentered,
+                    (object?)room.Length ?? DBNull.Value,
+                    (object?)room.Breadth ?? DBNull.Value,
+                    (object?)room.Height ?? DBNull.Value
+                );
+            }
+            parameters.Add(
+            "@OtherRooms",
+            dt.AsTableValuedParameter("dbo.OtherRoomTableType")
+            );
+            var result = await this._dapperConnection.InsertAsync<ExcuteInsertUpdate>(
+            "dbo.SP_SaveForm1_BuildingDetails",
+              parameters,
+            commandType: CommandType.StoredProcedure);
+            return result.Result;
+        }
+
+        #endregion
+
+        #region Class Rooms Details
+        public async Task<string> SaveClassRoomsAsync(ClassRoomDetailsDTO model)
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add("@AppId", model.AppId, DbType.Int64);
+            parameters.Add("@Total_Rooms", model.Total_Rooms, DbType.Int32);
+            parameters.Add("@Lentered", model.Lentered, DbType.Boolean);
+            parameters.Add("@Length", model.Length, DbType.String);
+            parameters.Add("@Breadth", model.Breadth, DbType.String);
+            parameters.Add("@Height", model.Height, DbType.String);
+            parameters.Add("@Area_SqFtEeachRoom", model.Area_SqFtEeachRoom, DbType.String);
+            parameters.Add("@NoOfStudentsToBeAdjustment",
+                model.NoOfStudentsToBeAdjustment, DbType.Int32);
+            parameters.Add("@TotalNoOfStudents", model.TotalNoOfStudents, DbType.Int32);
+            var result = await this._dapperConnection.InsertAsync<ExcuteInsertUpdate>(
+            "dbo.SP_SaveForm1_ClassRooms",
+             parameters,
+           commandType: CommandType.StoredProcedure);
+            return result.Result;
+        }
+        public async Task<string> DeleteClassRoomsAsync(RemoveRoomDetailsDto model)
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add("@AppId", model.AppId, DbType.Int64);
+            parameters.Add("@PSClassRoomId", model.PSClassRoomId, DbType.Int64);
+            var result = await this._dapperConnection.UpdateAsync<ExcuteInsertUpdate>(
+             "dbo.SP_RemoveClassRoomDetails",
                parameters,
              commandType: CommandType.StoredProcedure);
             return result.Result;

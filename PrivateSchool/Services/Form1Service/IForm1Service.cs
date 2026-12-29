@@ -24,8 +24,14 @@ namespace PrivateSchool.Services.Form1Service
         Task<string> DeleteMgmtCommMember(RemoveCommitteeMemberDto model);
         #endregion
 
-        #region Land Details
+        #region Property Details
         Task<string> SaveLandDetailsAsync(Form1LandDetailDto model);
+        Task<string> SaveBuildingDetailsAsync(Form1BuildingDetailDto model);
+
+        #endregion
+        #region Class Rooms Details
+        Task<string> SaveClassRoomsAsync(ClassRoomDetailsDTO model);
+        Task<string> DeleteClassRoomsAsync(RemoveRoomDetailsDto model);
         #endregion
     }
 }

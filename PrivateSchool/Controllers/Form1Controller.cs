@@ -201,6 +201,20 @@ namespace PrivateSchool.Controllers
                 return StatusCode(500, new { status = false, message = "Server Error", response = new { msg = ex.Message } });
             }
         }
+        [HttpGet("GetProvisionLaboratory")]
+        public async Task<IActionResult> GetProvisionLaboratory()
+        {
+            try
+            {
+                var result = await _form1Service.LoadDropdownAsync("provlab");
+                return StatusCode(200, new { status = true, response = result });
+            }
+            catch (Exception ex)
+            {
+                this._logger.LogError(ex, "Error in get provision laboratory");
+                return StatusCode(500, new { status = false, message = "Server Error", response = new { msg = ex.Message } });
+            }
+        }
         #endregion
 
         #region General Detail
@@ -361,7 +375,7 @@ namespace PrivateSchool.Controllers
         }
         #endregion
 
-        #region Land Details
+        #region Property Details
 
         [HttpPost("SaveLandDetails")]
         public async Task<IActionResult> SaveLandDetails(Form1LandDetailDto model)
@@ -391,6 +405,88 @@ namespace PrivateSchool.Controllers
             catch (Exception ex)
             {
                 this._logger.LogError(ex, "Error in save form 1 land Details");
+                return StatusCode(500, new { status = false, message = "Server Error", response = new { msg = ex.Message } });
+            }
+        }
+        [HttpPost("SaveBuildingDetails")]
+        public async Task<IActionResult> SaveBuildingDetails(Form1BuildingDetailDto model)
+        {
+            try
+            {
+                if (!ModelState.IsValid)
+                {
+                    var errorMessage = ModelState.Values
+                        .SelectMany(v => v.Errors)
+                        .Select(e => e.ErrorMessage)
+                        .FirstOrDefault();
+
+                    return StatusCode(400, new
+                    {
+                        status = false,
+                        response = errorMessage
+                    });
+                }
+                var result = await _form1Service.SaveBuildingDetailsAsync(model);
+                if (result == "Success")
+                {
+                    return StatusCode(200, new { status = true, response = result });
+                }
+                return StatusCode(200, new { status = false, response = result });
+            }
+            catch (Exception ex)
+            {
+                this._logger.LogError(ex, "Error in save form 1 building Details");
+                return StatusCode(500, new { status = false, message = "Server Error", response = new { msg = ex.Message } });
+            }
+        }
+        #endregion
+        #region Class Rooms Details
+        [HttpPost("SaveClassRoomDetails")]
+        public async Task<IActionResult> SaveClassRoomDetails(ClassRoomDetailsDTO model)
+        {
+            try
+            {
+                if (!ModelState.IsValid)
+                {
+                    var errorMessage = ModelState.Values
+                        .SelectMany(v => v.Errors)
+                        .Select(e => e.ErrorMessage)
+                        .FirstOrDefault();
+
+                    return StatusCode(400, new
+                    {
+                        status = false,
+                        response = errorMessage
+                    });
+                }
+                var result = await _form1Service.SaveClassRoomsAsync(model);
+                if (result == "Success")
+                {
+                    return StatusCode(200, new { status = true, response = result });
+                }
+                return StatusCode(200, new { status = false, response = result });
+            }
+            catch (Exception ex)
+            {
+                this._logger.LogError(ex, "Error in save form 1 class rooms Details");
+                return StatusCode(500, new { status = false, message = "Server Error", response = new { msg = ex.Message } });
+            }
+        }
+        [HttpPost("RemoveClassRoomDetail")]
+        public async Task<IActionResult> RemoveClassRoomDetail(RemoveRoomDetailsDto model)
+        {
+            try
+            {
+                var result = await _form1Service.DeleteClassRoomsAsync(model);
+                if (result == "Success")
+                {
+                    return StatusCode(200, new { status = true, response = result });
+                }
+                return StatusCode(200, new { status = false, response = result });
+            }
+            catch (Exception ex)
+            {
+                this._logger.LogError(ex, "Error in remove class room detail");
                 return StatusCode(500, new { status = false, message = "Server Error", response = new { msg = ex.Message } });
             }
         }

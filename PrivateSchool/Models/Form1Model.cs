@@ -5,8 +5,6 @@
     }
     public class SideBarData
     {
-        public int Percentage { get; set; }
-        public string LastUpdated { get; set; }
         public List<SideBarHeads> SideBarHeads { get; set; }
     }
 

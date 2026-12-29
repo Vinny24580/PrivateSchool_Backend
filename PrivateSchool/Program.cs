@@ -35,7 +35,7 @@ try
         options.AddPolicy(name: AllowSpecificOrigins,
                           policy =>
                           {
-                              policy.WithOrigins("https://stagingpsapi.hryedumis.gov.in","http://localhost:4200")
+                              policy.WithOrigins("https://stagingpsapi.hryedumis.gov.in","http://localhost:4200", "https://stagingps.hryedumis.gov.in")
                                           .AllowAnyHeader()
                                           .AllowAnyMethod()
                                           .AllowCredentials(); ;

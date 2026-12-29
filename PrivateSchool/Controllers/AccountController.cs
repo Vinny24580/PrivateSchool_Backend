@@ -39,11 +39,11 @@ namespace PrivateSchool.Controllers
         {
             try
             {
-                if (!string.IsNullOrEmpty(model.CaptchaId) && !string.IsNullOrEmpty(model.CaptchaTxt))
-                {
-                    if (!_captchaService.Verify(model.CaptchaId, model.CaptchaTxt))
-                        return StatusCode(404, new { status = false, message = "Invalid Captcha", response = new { } });
-                }
+                //if (!string.IsNullOrEmpty(model.CaptchaId) && !string.IsNullOrEmpty(model.CaptchaTxt))
+                //{
+                //    if (!_captchaService.Verify(model.CaptchaId, model.CaptchaTxt))
+                //        return StatusCode(404, new { status = false, message = "Invalid Captcha", response = new { } });
+                //}
                 var result = await _accountService.ValidateUserAsync(model.UserName);
                 if (result != null)
                 {
