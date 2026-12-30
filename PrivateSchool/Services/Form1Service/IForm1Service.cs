@@ -33,5 +33,9 @@ namespace PrivateSchool.Services.Form1Service
         Task<string> SaveClassRoomsAsync(ClassRoomDetailsDTO model);
         Task<string> DeleteClassRoomsAsync(RemoveRoomDetailsDto model);
         #endregion
+
+        #region Staff
+        Task<string> SaveStaffStatementAsync(Form1StaffStatementDTO model);
+        #endregion
     }
 }

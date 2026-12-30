@@ -325,5 +325,25 @@ namespace PrivateSchool.Services.Form1Service
             return result.Result;
         }
         #endregion
+
+        #region Staff
+        public async Task<string> SaveStaffStatementAsync(Form1StaffStatementDTO model)
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add("@AppId", model.AppId);
+            parameters.Add("@IsPayScaleAsAppendixA", model.IsPayScaleAsAppendixA);
+            parameters.Add("@IsRuleUnder162", model.IsRuleUnder162);
+            parameters.Add("@PayHeadOfInsti", model.PayHeadOfInsti);
+            parameters.Add("@PayLecturer", model.PayLecturer);
+            parameters.Add("@PayMaster", model.PayMaster);
+            parameters.Add("@PayTeacher", model.PayTeacher);
+            parameters.Add("@PayNonTeach", model.PayNonTeach);
+            var result = await this._dapperConnection.InsertAsync<ExcuteInsertUpdate>(
+             "dbo.SP_SaveForm1_StaffStatement",
+               parameters,
+             commandType: CommandType.StoredProcedure);
+            return result.Result;
+        }
+        #endregion
     }
 }
