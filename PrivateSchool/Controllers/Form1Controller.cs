@@ -7,6 +7,7 @@ using PrivateSchool.Helper;
 using PrivateSchool.Models;
 using PrivateSchool.Services.Form1Service;
 using System.IdentityModel.Tokens.Jwt;
+using System.Net;
 using System.Security.Claims;
 
 namespace PrivateSchool.Controllers
@@ -296,7 +297,11 @@ namespace PrivateSchool.Controllers
                         response = errorMessage
                     });
                 }
-                var result = await _form1Service.SaveMgmtCommitteeAsync(model);
+                ClaimsIdentity identity = User.Identity as ClaimsIdentity;
+                string UserId = identity.Claims.Where(c => c.Type == ClaimTypes.NameIdentifier).FirstOrDefault().Value;
+                string ip_address = HttpContext.Request.HttpContext.Connection.RemoteIpAddress.ToString();
+                long.TryParse(UserId, out long parsedUserId);
+                var result = await _form1Service.SaveMgmtCommitteeAsync(model, parsedUserId, ip_address);
                 if (result == "Success")
                 {
                     return StatusCode(200, new { status = true, response = result });
@@ -328,7 +333,11 @@ namespace PrivateSchool.Controllers
                         response = errorMessage
                     });
                 }
-                var result = await _form1Service.SaveMgmtCommitteeMembersAsync(model, (int)AppFormId.Form1);
+                ClaimsIdentity identity = User.Identity as ClaimsIdentity;
+                string UserId = identity.Claims.Where(c => c.Type == ClaimTypes.NameIdentifier).FirstOrDefault().Value;
+                string ip_address = HttpContext.Request.HttpContext.Connection.RemoteIpAddress.ToString();
+                long.TryParse(UserId, out long parsedUserId);
+                var result = await _form1Service.SaveMgmtCommitteeMembersAsync(model, (int)AppFormId.Form1,parsedUserId,ip_address);
                 if (result == "Success")
                 {
                     return StatusCode(200, new { status = true, response = result });
@@ -395,7 +404,11 @@ namespace PrivateSchool.Controllers
                         response = errorMessage
                     });
                 }
-                var result = await _form1Service.SaveLandDetailsAsync(model);
+                ClaimsIdentity identity = User.Identity as ClaimsIdentity;
+                string UserId = identity.Claims.Where(c => c.Type == ClaimTypes.NameIdentifier).FirstOrDefault().Value;
+                string ip_address = HttpContext.Request.HttpContext.Connection.RemoteIpAddress.ToString();
+                long.TryParse(UserId, out long parsedUserId);
+                var result = await _form1Service.SaveLandDetailsAsync(model, parsedUserId, ip_address);
                 if (result == "Success")
                 {
                     return StatusCode(200, new { status = true, response = result });
@@ -426,7 +439,11 @@ namespace PrivateSchool.Controllers
                         response = errorMessage
                     });
                 }
-                var result = await _form1Service.SaveBuildingDetailsAsync(model);
+                ClaimsIdentity identity = User.Identity as ClaimsIdentity;
+                string UserId = identity.Claims.Where(c => c.Type == ClaimTypes.NameIdentifier).FirstOrDefault().Value;
+                string ip_address = HttpContext.Request.HttpContext.Connection.RemoteIpAddress.ToString();
+                long.TryParse(UserId, out long parsedUserId);
+                var result = await _form1Service.SaveBuildingDetailsAsync(model, parsedUserId, ip_address);
                 if (result == "Success")
                 {
                     return StatusCode(200, new { status = true, response = result });
@@ -459,7 +476,11 @@ namespace PrivateSchool.Controllers
                         response = errorMessage
                     });
                 }
-                var result = await _form1Service.SaveClassRoomsAsync(model);
+                ClaimsIdentity identity = User.Identity as ClaimsIdentity;
+                string UserId = identity.Claims.Where(c => c.Type == ClaimTypes.NameIdentifier).FirstOrDefault().Value;
+                string ip_address = HttpContext.Request.HttpContext.Connection.RemoteIpAddress.ToString();
+                long.TryParse(UserId, out long parsedUserId);
+                var result = await _form1Service.SaveClassRoomsAsync(model, parsedUserId, ip_address);
                 if (result == "Success")
                 {
                     return StatusCode(200, new { status = true, response = result });
@@ -511,7 +532,11 @@ namespace PrivateSchool.Controllers
                         response = errorMessage
                     });
                 }
-                var result = await _form1Service.SaveStaffStatementAsync(model);
+                ClaimsIdentity identity = User.Identity as ClaimsIdentity;
+                string UserId = identity.Claims.Where(c => c.Type == ClaimTypes.NameIdentifier).FirstOrDefault().Value;
+                string ip_address = HttpContext.Request.HttpContext.Connection.RemoteIpAddress.ToString();
+                long.TryParse(UserId, out long parsedUserId);
+                var result = await _form1Service.SaveStaffStatementAsync(model, parsedUserId, ip_address);
                 if (result == "Success")
                 {
                     return StatusCode(200, new { status = true, response = result });
@@ -542,7 +567,11 @@ namespace PrivateSchool.Controllers
                         response = errorMessage
                     });
                 }
-                var result = await _form1Service.SaveStaffDetailsAsync(model);
+                ClaimsIdentity identity = User.Identity as ClaimsIdentity;
+                string UserId = identity.Claims.Where(c => c.Type == ClaimTypes.NameIdentifier).FirstOrDefault().Value;
+                string ip_address = HttpContext.Request.HttpContext.Connection.RemoteIpAddress.ToString();
+                long.TryParse(UserId, out long parsedUserId);
+                var result = await _form1Service.SaveStaffDetailsAsync(model, parsedUserId, ip_address);
                 if (result == "Success")
                 {
                     return StatusCode(200, new { status = true, response = result });
@@ -574,6 +603,95 @@ namespace PrivateSchool.Controllers
             }
         }
         #endregion
+        #region Fee Structure
+        [HttpPost("SaveFeeStructure")]
+        public async Task<IActionResult> SaveFeeStructure(FeeStructureDTO model)
+        {
+            try
+            {
+                if (!ModelState.IsValid)
+                {
+                    var errorMessage = ModelState.Values
+                        .SelectMany(v => v.Errors)
+                        .Select(e => e.ErrorMessage)
+                        .FirstOrDefault();
 
+                    return StatusCode(400, new
+                    {
+                        status = false,
+                        response = errorMessage
+                    });
+                }
+                ClaimsIdentity identity = User.Identity as ClaimsIdentity;
+                string UserId = identity.Claims.Where(c => c.Type == ClaimTypes.NameIdentifier).FirstOrDefault().Value;
+                string ip_address = HttpContext.Request.HttpContext.Connection.RemoteIpAddress.ToString();
+                long.TryParse(UserId, out long parsedUserId);
+                var result = await _form1Service.SaveFeeStructureAsync(model, parsedUserId, ip_address);
+                if (result == "Success")
+                {
+                    return StatusCode(200, new { status = true, response = result });
+                }
+                return StatusCode(200, new { status = false, response = result });
+            }
+            catch (Exception ex)
+            {
+                this._logger.LogError(ex, "Error in save form 1 save fee structure");
+                return StatusCode(500, new { status = false, message = "Server Error", response = new { msg = ex.Message } });
+            }
+        }
+        [HttpPost("SaveFeeDetail")]
+        public async Task<IActionResult> SaveFeeDetail(FeeDetailDTO model)
+        {
+            try
+            {
+                if (!ModelState.IsValid)
+                {
+                    var errorMessage = ModelState.Values
+                        .SelectMany(v => v.Errors)
+                        .Select(e => e.ErrorMessage)
+                        .FirstOrDefault();
+
+                    return StatusCode(400, new
+                    {
+                        status = false,
+                        response = errorMessage
+                    });
+                }
+                ClaimsIdentity identity = User.Identity as ClaimsIdentity;
+                string UserId = identity.Claims.Where(c => c.Type == ClaimTypes.NameIdentifier).FirstOrDefault().Value;
+                string ip_address = HttpContext.Request.HttpContext.Connection.RemoteIpAddress.ToString();
+                long.TryParse(UserId, out long parsedUserId);
+                var result = await _form1Service.SaveFeeDetailsAsync(model, parsedUserId, ip_address);
+                if (result == "Success")
+                {
+                    return StatusCode(200, new { status = true, response = result });
+                }
+                return StatusCode(200, new { status = false, response = result });
+            }
+            catch (Exception ex)
+            {
+                this._logger.LogError(ex, "Error in save form 1 save fee detail");
+                return StatusCode(500, new { status = false, message = "Server Error", response = new { msg = ex.Message } });
+            }
+        }
+        [HttpPost("RemoveFeeDetail")]
+        public async Task<IActionResult> RemoveFeeDetail(RemoveFeeDetailsDto model)
+        {
+            try
+            {
+                var result = await _form1Service.DeleteFeeDetailsAsync(model);
+                if (result == "Success")
+                {
+                    return StatusCode(200, new { status = true, response = result });
+                }
+                return StatusCode(200, new { status = false, response = result });
+            }
+            catch (Exception ex)
+            {
+                this._logger.LogError(ex, "Error in remove fee detail");
+                return StatusCode(500, new { status = false, message = "Server Error", response = new { msg = ex.Message } });
+            }
+        }
+        #endregion
     }
 }

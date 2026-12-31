@@ -116,10 +116,12 @@ namespace PrivateSchool.Services.Form1Service
         #endregion
 
         #region Mgmt Committe
-        public async Task<string> SaveMgmtCommitteeAsync(Form1PartMgmtComm model)
+        public async Task<string> SaveMgmtCommitteeAsync(Form1PartMgmtComm model, long userId, string ipAddress)
         {
             var parameters = new DynamicParameters();
             parameters.Add("@AppId", model.AppId, DbType.Int64);
+            parameters.Add("@UserId", userId, DbType.Int64);
+            parameters.Add("@IpAddress", ipAddress, DbType.String);
             parameters.Add("@Name", model.Name, DbType.String);
             parameters.Add("@SchemeOfMgmt", model.SchemeOfMgmt, DbType.Boolean);
             parameters.Add("@RegiNo", model.RegiNo, DbType.String);
@@ -135,11 +137,13 @@ namespace PrivateSchool.Services.Form1Service
                commandType: CommandType.StoredProcedure);
             return result.Result;
         }
-        public async Task<string> SaveMgmtCommitteeMembersAsync(MgmtCommitteeMemberDto model, int AppFormId)
+        public async Task<string> SaveMgmtCommitteeMembersAsync(MgmtCommitteeMemberDto model, int AppFormId, long userId, string ipAddress)
         {
             var parameters = new DynamicParameters();
             parameters.Add("@AppId", model.AppId, DbType.Int64);
             parameters.Add("@AppFormId", AppFormId, DbType.Int32);
+            parameters.Add("@UserId", userId, DbType.Int64);
+            parameters.Add("@IpAddress", ipAddress, DbType.String);
             parameters.Add("@Name", model.Name, DbType.String);
             parameters.Add("@Age", model.Age, DbType.Int32);
             parameters.Add("@Qualification", model.Qualification, DbType.String);
@@ -175,11 +179,13 @@ namespace PrivateSchool.Services.Form1Service
         #endregion
 
         #region Land Details
-        public async Task<string> SaveLandDetailsAsync(Form1LandDetailDto model)
+        public async Task<string> SaveLandDetailsAsync(Form1LandDetailDto model, long userId, string ipAddress)
         {
             var parameters = new DynamicParameters();
 
             parameters.Add("@AppId", model.AppId, DbType.Int64);
+            parameters.Add("@UserId", userId, DbType.Int64);
+            parameters.Add("@IpAddress", ipAddress, DbType.String);
             parameters.Add("@TotalArea", model.TotalArea, DbType.Decimal);
             parameters.Add("@IsPlayground", model.IsPlayground, DbType.Boolean);
             parameters.Add("@PlaygroundArea", model.PlaygroundArea, DbType.Decimal);
@@ -218,12 +224,13 @@ namespace PrivateSchool.Services.Form1Service
              commandType: CommandType.StoredProcedure);
             return result.Result;
         }
-        public async Task<string> SaveBuildingDetailsAsync(Form1BuildingDetailDto model)
+        public async Task<string> SaveBuildingDetailsAsync(Form1BuildingDetailDto model, long userId, string ipAddress)
         {
             var parameters = new DynamicParameters();
 
             parameters.Add("@AppId", model.AppId, DbType.Int64);
-
+            parameters.Add("@UserId", userId, DbType.Int64);
+            parameters.Add("@IpAddress", ipAddress, DbType.String);
             parameters.Add("@IsPlanAttached", model.IsPlanAttached, DbType.Boolean);
             parameters.Add("@CoveredArea", model.CoveredArea, DbType.Decimal);
             parameters.Add("@GroundCoverage", model.GroundCoverage, DbType.Decimal);
@@ -294,10 +301,12 @@ namespace PrivateSchool.Services.Form1Service
         #endregion
 
         #region Class Rooms Details
-        public async Task<string> SaveClassRoomsAsync(ClassRoomDetailsDTO model)
+        public async Task<string> SaveClassRoomsAsync(ClassRoomDetailsDTO model, long userId, string ipAddress)
         {
             var parameters = new DynamicParameters();
             parameters.Add("@AppId", model.AppId, DbType.Int64);
+            parameters.Add("@UserId", userId, DbType.Int64);
+            parameters.Add("@IpAddress", ipAddress, DbType.String);
             parameters.Add("@Total_Rooms", model.Total_Rooms, DbType.Int32);
             parameters.Add("@Lentered", model.Lentered, DbType.Boolean);
             parameters.Add("@Length", model.Length, DbType.String);
@@ -327,35 +336,39 @@ namespace PrivateSchool.Services.Form1Service
         #endregion
 
         #region Staff
-        public async Task<string> SaveStaffStatementAsync(Form1StaffStatementDTO model)
+        public async Task<string> SaveStaffStatementAsync(Form1StaffStatementDTO model, long userId, string ipAddress)
         {
             var parameters = new DynamicParameters();
-            parameters.Add("@AppId", model.AppId);
-            parameters.Add("@IsPayScaleAsAppendixA", model.IsPayScaleAsAppendixA);
-            parameters.Add("@IsRuleUnder162", model.IsRuleUnder162);
-            parameters.Add("@PayHeadOfInsti", model.PayHeadOfInsti);
-            parameters.Add("@PayLecturer", model.PayLecturer);
-            parameters.Add("@PayMaster", model.PayMaster);
-            parameters.Add("@PayTeacher", model.PayTeacher);
-            parameters.Add("@PayNonTeach", model.PayNonTeach);
+            parameters.Add("@AppId", model.AppId, DbType.Int64);
+            parameters.Add("@UserId", userId, DbType.Int64);
+            parameters.Add("@IpAddress", ipAddress, DbType.String);
+            parameters.Add("@IsPayScaleAsAppendixA", model.IsPayScaleAsAppendixA, DbType.Boolean);
+            parameters.Add("@IsRuleUnder162", model.IsRuleUnder162, DbType.Boolean);
+            parameters.Add("@PayHeadOfInsti", model.PayHeadOfInsti, DbType.Decimal);
+            parameters.Add("@PayLecturer", model.PayLecturer, DbType.Decimal);
+            parameters.Add("@PayMaster", model.PayMaster, DbType.Decimal);
+            parameters.Add("@PayTeacher", model.PayTeacher, DbType.Decimal);
+            parameters.Add("@PayNonTeach", model.PayNonTeach, DbType.Decimal);
             var result = await this._dapperConnection.InsertAsync<ExcuteInsertUpdate>(
              "dbo.SP_SaveForm1_StaffStatement",
                parameters,
              commandType: CommandType.StoredProcedure);
             return result.Result;
         }
-        public async Task<string> SaveStaffDetailsAsync(Form1StaffDetailsDTO model)
+        public async Task<string> SaveStaffDetailsAsync(Form1StaffDetailsDTO model, long userId, string ipAddress)
         {
             var parameters = new DynamicParameters();
-            parameters.Add("@AppId", model.AppId);
-            parameters.Add("@StaffName", model.StaffName);
-            parameters.Add("@DateOfBirth", model.DateOfBirth);
-            parameters.Add("@Gender", model.Gender);
-            parameters.Add("@Qualification", model.Qualification);
-            parameters.Add("@Designation", model.Designation);
-            parameters.Add("@Subject", model.Subject);
-            parameters.Add("@Salary", model.Salary);
-            parameters.Add("@StaffType", model.StaffType);
+            parameters.Add("@AppId", model.AppId, DbType.Int64);
+            parameters.Add("@UserId", userId, DbType.Int64);
+            parameters.Add("@IpAddress", ipAddress, DbType.String);
+            parameters.Add("@StaffName", model.StaffName, DbType.String);
+            parameters.Add("@DateOfBirth", model.DateOfBirth, DbType.String);
+            parameters.Add("@Gender", model.Gender,DbType.Int32);
+            parameters.Add("@Qualification", model.Qualification, DbType.String);
+            parameters.Add("@Designation", model.Designation, DbType.String);
+            parameters.Add("@Subject", model.Subject, DbType.String);
+            parameters.Add("@Salary", model.Salary, DbType.Decimal);
+            parameters.Add("@StaffType", model.StaffType, DbType.Int32);
             var result = await this._dapperConnection.InsertAsync<ExcuteInsertUpdate>(
             "dbo.SP_SaveForm1_StaffDetails",
               parameters,
@@ -369,6 +382,58 @@ namespace PrivateSchool.Services.Form1Service
             parameters.Add("@PSStaffStatementId", model.PSStaffStatementId, DbType.Int64);
             var result = await this._dapperConnection.UpdateAsync<ExcuteInsertUpdate>(
              "dbo.SP_RemoveStaffDetails",
+               parameters,
+             commandType: CommandType.StoredProcedure);
+            return result.Result;
+        }
+        #endregion
+        #region Fee Structure
+        public async Task<string> SaveFeeStructureAsync(FeeStructureDTO model, long userId, string ipAddress)
+        {
+            var parameters = new DynamicParameters();
+
+            parameters.Add("@AppId", model.AppId,DbType.Int64);
+            parameters.Add("@UserId", userId, DbType.Int64);
+            parameters.Add("@IsClassWiseFee", model.IsClassWiseFee, DbType.Boolean);
+            parameters.Add("@IsDisplayedOnNoticeBoard", model.IsDisplayedOnNoticeBoard, DbType.Boolean);
+            parameters.Add("@IsIssueFeeReceipt", model.IsIssueFeeReceipt, DbType.Boolean);
+            parameters.Add("@IsChargeAsRule", model.IsChargeAsRule, DbType.Boolean);
+            parameters.Add("@IpAddress", ipAddress, DbType.String);
+            var result = await this._dapperConnection.InsertAsync<ExcuteInsertUpdate>(
+            "dbo.SP_SaveForm1_FeeStructure",
+              parameters,
+            commandType: CommandType.StoredProcedure);
+            return result.Result;
+        }
+        public async Task<string> SaveFeeDetailsAsync(FeeDetailDTO model, long userId, string ipAddress)
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add("@AppId", model.AppId, DbType.Int64);
+            parameters.Add("@UserId", userId, DbType.Int64);
+            parameters.Add("@ClassName", model.ClassName, DbType.String);
+            parameters.Add("@Stream", model.Stream, DbType.String);
+            parameters.Add("@TotalStrength", model.TotalStrength, DbType.Int32);
+            parameters.Add("@AdmissionFeesPerStudent",
+                model.AdmissionFeesPerStudent, DbType.Decimal);
+            parameters.Add("@AnnualChargesPerStudent",
+                model.AnnualChargesPerStudent, DbType.Decimal);
+            parameters.Add("@TuitionFeesPerStudent",
+                model.TuitionFeesPerStudent, DbType.Decimal);
+            parameters.Add("@AnyOtherFeesPerStudent",
+                model.AnyOtherFeesPerStudent, DbType.Decimal);
+            parameters.Add("@FeeType", model.FeeType, DbType.Int32);
+            parameters.Add("@IpAddress", ipAddress, DbType.String);
+            var result = await this._dapperConnection.InsertAsync<ExcuteInsertUpdate>(
+            "dbo.SP_SaveForm1_FeeDetails",parameters,commandType: CommandType.StoredProcedure);
+            return result.Result;
+        }
+        public async Task<string> DeleteFeeDetailsAsync(RemoveFeeDetailsDto model)
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add("@AppId", model.AppId, DbType.Int64);
+            parameters.Add("@PSFeeDetailId", model.PSFeeDetailId, DbType.Int64);
+            var result = await this._dapperConnection.UpdateAsync<ExcuteInsertUpdate>(
+             "dbo.SP_RemoveFeeDetails",
                parameters,
              commandType: CommandType.StoredProcedure);
             return result.Result;

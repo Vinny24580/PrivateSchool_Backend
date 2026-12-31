@@ -18,27 +18,32 @@ namespace PrivateSchool.Services.Form1Service
         #endregion
 
         #region Mgmt Committe
-        Task<string> SaveMgmtCommitteeAsync(Form1PartMgmtComm model);
-        Task<string> SaveMgmtCommitteeMembersAsync(MgmtCommitteeMemberDto model, int AppFormId);
+        Task<string> SaveMgmtCommitteeAsync(Form1PartMgmtComm model, long userId, string ipAddress);
+        Task<string> SaveMgmtCommitteeMembersAsync(MgmtCommitteeMemberDto model, int AppFormId, long userId, string ipAddress);
         Task<List<MgmtCommitteeMemberResponse>> GetMgmtCommMemberAsync(long AppId);
         Task<string> DeleteMgmtCommMember(RemoveCommitteeMemberDto model);
         #endregion
 
         #region Property Details
-        Task<string> SaveLandDetailsAsync(Form1LandDetailDto model);
-        Task<string> SaveBuildingDetailsAsync(Form1BuildingDetailDto model);
+        Task<string> SaveLandDetailsAsync(Form1LandDetailDto model, long userId, string ipAddress);
+        Task<string> SaveBuildingDetailsAsync(Form1BuildingDetailDto model, long userId, string ipAddress);
 
         #endregion
         #region Class Rooms Details
-        Task<string> SaveClassRoomsAsync(ClassRoomDetailsDTO model);
+        Task<string> SaveClassRoomsAsync(ClassRoomDetailsDTO model, long userId, string ipAddress);
         Task<string> DeleteClassRoomsAsync(RemoveRoomDetailsDto model);
         #endregion
 
         #region Staff
-        Task<string> SaveStaffStatementAsync(Form1StaffStatementDTO model);
-        Task<string> SaveStaffDetailsAsync(Form1StaffDetailsDTO model);
+        Task<string> SaveStaffStatementAsync(Form1StaffStatementDTO model, long userId, string ipAddress);
+        Task<string> SaveStaffDetailsAsync(Form1StaffDetailsDTO model, long userId, string ipAddress);
         Task<string> DeleteStaffDetailsAsync(RemoveStaffDetailsDto model);
 
+        #endregion
+        #region Fee Structure
+        Task<string> SaveFeeStructureAsync(FeeStructureDTO model,long userId, string ipAddress);
+        Task<string> SaveFeeDetailsAsync(FeeDetailDTO model, long userId,string ipAddress);
+        Task<string> DeleteFeeDetailsAsync(RemoveFeeDetailsDto model);
         #endregion
     }
 }

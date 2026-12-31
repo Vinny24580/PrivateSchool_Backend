@@ -78,4 +78,9 @@ namespace PrivateSchool
         Male=1,
         Female=2
     }
+    public enum FeeType
+    {
+        ActualStudent = 1,
+        ProposedStudent = 2
+    }
 }
