@@ -36,6 +36,9 @@ namespace PrivateSchool.Services.Form1Service
 
         #region Staff
         Task<string> SaveStaffStatementAsync(Form1StaffStatementDTO model);
+        Task<string> SaveStaffDetailsAsync(Form1StaffDetailsDTO model);
+        Task<string> DeleteStaffDetailsAsync(RemoveStaffDetailsDto model);
+
         #endregion
     }
 }

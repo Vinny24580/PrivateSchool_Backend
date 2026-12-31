@@ -67,6 +67,15 @@ namespace PrivateSchool
         Commerce=2,
         Science=3
     }
-    
 
+    public enum StaffType
+    {
+        ActualStaff = 1,
+        ProposedStaff = 2
+    }
+    public enum StaffGender
+    {
+        Male=1,
+        Female=2
+    }
 }

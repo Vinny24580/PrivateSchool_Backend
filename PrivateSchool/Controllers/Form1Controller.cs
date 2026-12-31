@@ -524,6 +524,55 @@ namespace PrivateSchool.Controllers
                 return StatusCode(500, new { status = false, message = "Server Error", response = new { msg = ex.Message } });
             }
         }
+        [HttpPost("SaveStaffDetails")]
+        public async Task<IActionResult> SaveStaffDetails(Form1StaffDetailsDTO model)
+        {
+            try
+            {
+                if (!ModelState.IsValid)
+                {
+                    var errorMessage = ModelState.Values
+                        .SelectMany(v => v.Errors)
+                        .Select(e => e.ErrorMessage)
+                        .FirstOrDefault();
+
+                    return StatusCode(400, new
+                    {
+                        status = false,
+                        response = errorMessage
+                    });
+                }
+                var result = await _form1Service.SaveStaffDetailsAsync(model);
+                if (result == "Success")
+                {
+                    return StatusCode(200, new { status = true, response = result });
+                }
+                return StatusCode(200, new { status = false, response = result });
+            }
+            catch (Exception ex)
+            {
+                this._logger.LogError(ex, "Error in save form 1 staff details");
+                return StatusCode(500, new { status = false, message = "Server Error", response = new { msg = ex.Message } });
+            }
+        }
+        [HttpPost("RemoveStaffDetail")]
+        public async Task<IActionResult> RemoveStaffDetail(RemoveStaffDetailsDto model)
+        {
+            try
+            {
+                var result = await _form1Service.DeleteStaffDetailsAsync(model);
+                if (result == "Success")
+                {
+                    return StatusCode(200, new { status = true, response = result });
+                }
+                return StatusCode(200, new { status = false, response = result });
+            }
+            catch (Exception ex)
+            {
+                this._logger.LogError(ex, "Error in remove staff detail");
+                return StatusCode(500, new { status = false, message = "Server Error", response = new { msg = ex.Message } });
+            }
+        }
         #endregion
 
     }

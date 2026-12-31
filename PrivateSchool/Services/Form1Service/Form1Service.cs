@@ -344,6 +344,35 @@ namespace PrivateSchool.Services.Form1Service
              commandType: CommandType.StoredProcedure);
             return result.Result;
         }
+        public async Task<string> SaveStaffDetailsAsync(Form1StaffDetailsDTO model)
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add("@AppId", model.AppId);
+            parameters.Add("@StaffName", model.StaffName);
+            parameters.Add("@DateOfBirth", model.DateOfBirth);
+            parameters.Add("@Gender", model.Gender);
+            parameters.Add("@Qualification", model.Qualification);
+            parameters.Add("@Designation", model.Designation);
+            parameters.Add("@Subject", model.Subject);
+            parameters.Add("@Salary", model.Salary);
+            parameters.Add("@StaffType", model.StaffType);
+            var result = await this._dapperConnection.InsertAsync<ExcuteInsertUpdate>(
+            "dbo.SP_SaveForm1_StaffDetails",
+              parameters,
+            commandType: CommandType.StoredProcedure);
+            return result.Result;
+        }
+        public async Task<string> DeleteStaffDetailsAsync(RemoveStaffDetailsDto model)
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add("@AppId", model.AppId, DbType.Int64);
+            parameters.Add("@PSStaffStatementId", model.PSStaffStatementId, DbType.Int64);
+            var result = await this._dapperConnection.UpdateAsync<ExcuteInsertUpdate>(
+             "dbo.SP_RemoveStaffDetails",
+               parameters,
+             commandType: CommandType.StoredProcedure);
+            return result.Result;
+        }
         #endregion
     }
 }
