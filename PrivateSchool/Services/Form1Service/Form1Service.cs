@@ -23,10 +23,12 @@ namespace PrivateSchool.Services.Form1Service
 
 
         #region Common Form1
-        public async Task<SideBarData> GetSideBarDataAsync(int appFormId)
+        public async Task<SideBarData> GetSideBarDataAsync(int appFormId,long appId ,long userId)
         {
             var parameters = new DynamicParameters();
             parameters.Add("@AppFormId", appFormId, DbType.String);
+            parameters.Add("@AppId", appId, DbType.Int64);
+            parameters.Add("@UserId", userId, DbType.Int64);
             var result = (await this._dapperConnection.GetAllAsync<SideBarHeads>(
                   "dbo.SPGet_ApplicationFormHeads",
                     parameters,

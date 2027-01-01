@@ -175,11 +175,14 @@ namespace PrivateSchool.Controllers
             }
         }
         [HttpGet("GetForm1Heads")]
-        public async Task<IActionResult> GetForm1Heads()
+        public async Task<IActionResult> GetForm1Heads(long appId)
         {
             try
             {
-                var result = await _form1Service.GetSideBarDataAsync((int)AppFormId.Form1);
+                ClaimsIdentity identity = User.Identity as ClaimsIdentity;
+                string UserId = identity.Claims.Where(c => c.Type == ClaimTypes.NameIdentifier).FirstOrDefault().Value;
+                long.TryParse(UserId, out long parsedUserId);
+                var result = await _form1Service.GetSideBarDataAsync((int)AppFormId.Form1, appId, parsedUserId);
                 return StatusCode(200, new { status = true, response = result });
             }
             catch (Exception ex)

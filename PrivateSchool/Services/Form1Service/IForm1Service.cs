@@ -8,7 +8,7 @@ namespace PrivateSchool.Services.Form1Service
     {
         #region Common Form1
         Task<List<DrodownResponseModel>> LoadDropdownAsync(string operationType);
-        Task<SideBarData> GetSideBarDataAsync(int appFormId);
+        Task<SideBarData> GetSideBarDataAsync(int appFormId, long appId, long userId);
         #endregion
 
         #region General Detail
