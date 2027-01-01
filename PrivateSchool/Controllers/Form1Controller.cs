@@ -2,12 +2,14 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using PrivateSchool.DTO;
 using PrivateSchool.DTO.Form1;
 using PrivateSchool.Helper;
 using PrivateSchool.Models;
 using PrivateSchool.Services.Form1Service;
 using System.IdentityModel.Tokens.Jwt;
 using System.Net;
+using System.Reflection.Metadata;
 using System.Security.Claims;
 
 namespace PrivateSchool.Controllers
@@ -18,13 +20,15 @@ namespace PrivateSchool.Controllers
     public class Form1Controller : ControllerBase
     {
         private readonly ILogger _logger;
+        private readonly IWebHostEnvironment _environment;
         private readonly IConfiguration _configuration;
         private readonly IForm1Service _form1Service;
-        public Form1Controller(ILogger<Form1Controller> logger, IConfiguration configuration, IForm1Service form1Service)
+        public Form1Controller(IWebHostEnvironment environment, ILogger<Form1Controller> logger, IConfiguration configuration, IForm1Service form1Service)
         {
             _logger = logger;
             _configuration = configuration;
             _form1Service = form1Service;
+            _environment = environment;
         }
 
         #region Common Form1
@@ -340,7 +344,7 @@ namespace PrivateSchool.Controllers
                 string UserId = identity.Claims.Where(c => c.Type == ClaimTypes.NameIdentifier).FirstOrDefault().Value;
                 string ip_address = HttpContext.Request.HttpContext.Connection.RemoteIpAddress.ToString();
                 long.TryParse(UserId, out long parsedUserId);
-                var result = await _form1Service.SaveMgmtCommitteeMembersAsync(model, (int)AppFormId.Form1,parsedUserId,ip_address);
+                var result = await _form1Service.SaveMgmtCommitteeMembersAsync(model, (int)AppFormId.Form1, parsedUserId, ip_address);
                 if (result == "Success")
                 {
                     return StatusCode(200, new { status = true, response = result });
@@ -692,6 +696,245 @@ namespace PrivateSchool.Controllers
             catch (Exception ex)
             {
                 this._logger.LogError(ex, "Error in remove fee detail");
+                return StatusCode(500, new { status = false, message = "Server Error", response = new { msg = ex.Message } });
+            }
+        }
+        #endregion
+
+        #region Enclosures
+        [HttpGet("GetEnclosureDetails")]
+        public async Task<IActionResult> GetEnclosureDetails(long appId)
+        {
+            try
+            {
+                ClaimsIdentity identity = User.Identity as ClaimsIdentity;
+                string UserId = identity.Claims.Where(c => c.Type == ClaimTypes.NameIdentifier).FirstOrDefault().Value;
+                long.TryParse(UserId, out long parsedUserId);
+                var result = await _form1Service.GetEnclosureDetailsAsync(appId, parsedUserId);
+                return StatusCode(200, new { status = true, response = result });
+            }
+            catch (Exception ex)
+            {
+                this._logger.LogError(ex, "Error in get enclosure details");
+                return StatusCode(500, new { status = false, message = "Server Error", response = new { msg = ex.Message } });
+            }
+        }
+        [HttpPost("UploadEnclosure")]
+        public async Task<IActionResult> UploadEnclosure([FromForm] EnclosureDocUploadDTO model)
+        {
+            string? createdFilePath = null;
+            try
+            {
+                ClaimsIdentity identity = User.Identity as ClaimsIdentity;
+                string UserId = identity.Claims.Where(c => c.Type == ClaimTypes.NameIdentifier).FirstOrDefault().Value;
+                long.TryParse(UserId, out long parsedUserId);
+                string encryptionType = _configuration["FileUploadSettings:FileUploadEncryptionType"] ?? "";
+                var file = model.File;
+                string fileType = Path.GetExtension(file.FileName).TrimStart('.').ToLowerInvariant();
+                //  Validate extension
+                string[] allowedExtensions =
+                {"pdf", "png", "jpg", "jpeg" };
+                if (!allowedExtensions.Contains(fileType))
+                {
+                    return StatusCode(400, new { status = false, response = "Only PDF, PNG, JPG and JPEG files are allowed." });
+                }
+
+                //  Maximum file size: 30 MB
+                if (file.Length > 30 * 1024 * 1024)
+                {
+                    return StatusCode(400, new { status = false, response = "Maximum file size is 30 MB." });
+                }
+
+                string base64String = "-";
+                string originalName = "";
+                string updatedName = "";
+                string filePath = "";
+
+                bool isBase64 = encryptionType == "B64";
+
+                //  B64 mode
+                if (isBase64)
+                {
+                    using var ms = new MemoryStream();
+
+                    await file.CopyToAsync(ms);
+
+                    base64String = Convert.ToBase64String(ms.ToArray());
+                }
+
+                // 8. DRV mode
+                else if (encryptionType == "DRV")
+                {
+                    string mainFolder = Path.Combine(_environment.ContentRootPath, "Content", "FormAttachenents");
+                    string historyFolder = Path.Combine(_environment.ContentRootPath, "Content", "FormAttachenentsHistory");
+
+                    Directory.CreateDirectory(mainFolder);
+                    Directory.CreateDirectory(historyFolder);
+
+                    // Same old naming convention
+                    string fileName =
+                        $"{model.AppId}_{model.DocumentId}.{fileType}";
+
+                    originalName =
+                        $"{model.FileKey}_{fileName}";
+
+                    string mainFilePath = Path.Combine(
+                        mainFolder,
+                        fileName);
+
+                    // First upload
+                    if (!System.IO.File.Exists(mainFilePath))
+                    {
+                        filePath = mainFilePath;
+
+                        updatedName = "-";
+                    }
+                    else
+                    {
+                        // Repeat upload: history folder
+                        string randomNumber =CommonHelper.GenrateRandonNumber(5);
+
+                        updatedName =
+                            $"{model.AppId}_{model.DocumentId}_{randomNumber}.{fileType}";
+
+                        filePath = Path.Combine(historyFolder, updatedName);
+                    }
+
+                    // CreateNew prevents overwriting existing files
+                    using (var stream = new FileStream(
+                        filePath,
+                        FileMode.CreateNew,
+                        FileAccess.Write))
+                    {
+                        createdFilePath = filePath;
+
+                        await file.CopyToAsync(stream);
+                    }
+                }
+                SaveEnclosureDTO obj = new SaveEnclosureDTO();
+                obj.AppId = model.AppId;
+                obj.DocumentId = model.DocumentId;
+                obj.UserId = parsedUserId;
+                obj.fileKey = model.FileKey;
+                obj.docBase64 = base64String;
+                obj.docExtn = fileType;
+                obj.docType = fileType;
+                obj.isBase64 = isBase64;
+                obj.originalName = originalName;
+                obj.updatedName = updatedName;
+                obj.filePath = filePath;
+                obj.AppFormId = (int)AppFormId.Form1;
+                var result = await _form1Service.SaveEnclosureAsync(obj);
+                if (result == "Success")
+                {
+                    return StatusCode(200, new { status = true, response = result });
+                }
+                return StatusCode(200, new { status = false, response = result });
+            }
+            catch (Exception ex)
+            {
+                // Remove newly created file on DB failure
+                if (createdFilePath != null &&
+                    System.IO.File.Exists(createdFilePath))
+                {
+                    System.IO.File.Delete(createdFilePath);
+                }
+                this._logger.LogError(ex, "Error in upload enclosure details");
+                return StatusCode(500, new { status = false, message = "Server Error", response = new { msg = ex.Message } });
+            }
+        }
+
+        [HttpGet("DownloadEnclosure")]
+        public async Task<IActionResult> DownloadEnclosure(long appId,long documentId)
+        {
+            try
+            {
+                ClaimsIdentity identity = User.Identity as ClaimsIdentity;
+                string UserId = identity.Claims.Where(c => c.Type == ClaimTypes.NameIdentifier).FirstOrDefault().Value;
+                long.TryParse(UserId, out long parsedUserId);
+                var result = await _form1Service.DownloadEnclosureAsync(appId, parsedUserId, documentId,(int)AppFormId.Form1);
+
+                if (result == null)
+                    return NotFound(new
+                    {
+                        status = false,
+                        message = "Document not found."
+                    });
+
+                string extension = (result.DocExtn ?? "").TrimStart('.').ToLowerInvariant();
+
+                string contentType = extension switch
+                {
+                    "pdf" => "application/pdf",
+                    "png" => "image/png",
+                    "jpg" => "image/jpeg",
+                    "jpeg" => "image/jpeg",
+                    _ => "application/octet-stream"
+                };
+
+                string fileName = result.FileName?? $"Document_{documentId}.{extension}";
+
+                // B64 mode
+                if (result.IsBase64)
+                {
+                    if (string.IsNullOrWhiteSpace(result.DocBase64) ||
+                        result.DocBase64 == "-")
+                    {
+                        return NotFound();
+                    }
+
+                    byte[] bytes = Convert.FromBase64String(
+                        result.DocBase64);
+
+                    return File(bytes, contentType, fileName);
+                }
+
+                // DRV mode
+                string mainFolder = Path.GetFullPath(Path.Combine( _environment.ContentRootPath,"Content", "FormAttachenents"));
+
+                string historyFolder = Path.GetFullPath(Path.Combine(_environment.ContentRootPath,"Content", "FormAttachenentsHistory"));
+
+                string fullPath = Path.GetFullPath(
+                    !string.IsNullOrWhiteSpace(result.FilePath) &&
+                    result.FilePath != "-"
+                        ? result.FilePath
+                        : Path.Combine(mainFolder,
+                            $"{appId}_{documentId}.{extension}"));
+
+                var comparison = OperatingSystem.IsWindows()
+                    ? StringComparison.OrdinalIgnoreCase
+                    : StringComparison.Ordinal;
+
+                if (!fullPath.StartsWith(
+                        mainFolder + Path.DirectorySeparatorChar, comparison) &&
+                    !fullPath.StartsWith(
+                        historyFolder + Path.DirectorySeparatorChar, comparison))
+                {
+                    return BadRequest(new
+                    {
+                        status = false,
+                        message = "Invalid file path."
+                    });
+                }
+
+                if (!System.IO.File.Exists(fullPath))
+                    return NotFound(new
+                    {
+                        status = false,
+                        message = "File not found."
+                    });
+
+                var stream = new FileStream(
+                    fullPath,
+                    FileMode.Open,
+                    FileAccess.Read,
+                    FileShare.Read);
+
+                return File(stream, contentType, fileName);
+            }
+            catch (Exception ex)
+            {
+                this._logger.LogError(ex, "Error in download enclosure");
                 return StatusCode(500, new { status = false, message = "Server Error", response = new { msg = ex.Message } });
             }
         }

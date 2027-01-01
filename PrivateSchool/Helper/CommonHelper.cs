@@ -120,5 +120,19 @@ namespace PrivateSchool.Helper
                 .GetCustomAttribute<DisplayAttribute>()?
                 .GetName() ?? enumValue.ToString();
         }
+        public static string GenrateRandonNumber(int Length)
+        {
+
+            string _allowedChars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+            Random randNum = new Random();
+            char[] chars = new char[Length];
+
+            for (int i = 0; i < Length; i++)
+            {
+                chars[i] = _allowedChars[Convert.ToInt32((_allowedChars.Length - 1) * randNum.NextDouble())];
+            }
+            return new string(chars);
+
+        }
     }
 }

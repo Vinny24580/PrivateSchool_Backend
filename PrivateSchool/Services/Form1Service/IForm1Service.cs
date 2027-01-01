@@ -1,4 +1,5 @@
-﻿using PrivateSchool.DTO.Form1;
+﻿using PrivateSchool.DTO;
+using PrivateSchool.DTO.Form1;
 using PrivateSchool.Models;
 using static PrivateSchool.Data.DapperConnection;
 
@@ -44,6 +45,11 @@ namespace PrivateSchool.Services.Form1Service
         Task<string> SaveFeeStructureAsync(FeeStructureDTO model,long userId, string ipAddress);
         Task<string> SaveFeeDetailsAsync(FeeDetailDTO model, long userId,string ipAddress);
         Task<string> DeleteFeeDetailsAsync(RemoveFeeDetailsDto model);
+        #endregion
+        #region Enclosures
+        Task<IEnumerable<Form1EnclosureDto>>GetEnclosureDetailsAsync(long appId, long userId);
+        Task<string> SaveEnclosureAsync(SaveEnclosureDTO model);
+        Task<EnclosureDocumentDownload> DownloadEnclosureAsync(long appId,long userId,long documentId, int AppFormId);
         #endregion
     }
 }

@@ -1,10 +1,13 @@
 ﻿using Dapper;
 using PrivateSchool.Data;
+using PrivateSchool.DTO;
 using PrivateSchool.DTO.Form1;
 using PrivateSchool.Models;
 using PrivateSchool.Models.Response;
+using System.Buffers.Text;
 using System.Data;
 using System.Reflection;
+using System.Reflection.Metadata;
 using System.Text.Json;
 using static PrivateSchool.Data.DapperConnection;
 using static System.Runtime.InteropServices.JavaScript.JSType;
@@ -439,6 +442,55 @@ namespace PrivateSchool.Services.Form1Service
                parameters,
              commandType: CommandType.StoredProcedure);
             return result.Result;
+        }
+        #endregion
+        #region Enclosures
+        public async Task<IEnumerable<Form1EnclosureDto>> GetEnclosureDetailsAsync(long appId, long userId)
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add("@AppId", appId, DbType.Int64);
+            parameters.Add("@UserId", userId, DbType.Int64);
+            var result = await this._dapperConnection.GetAllAsync<Form1EnclosureDto>(
+            "dbo.SP_GetForm1_Enclosure",
+              parameters,
+            commandType: CommandType.StoredProcedure);
+            return result;
+
+        }
+        public async Task<string> SaveEnclosureAsync(SaveEnclosureDTO model)
+        {
+            var parameters = new DynamicParameters();
+
+            parameters.Add("@AppId",model.AppId, DbType.Int64);
+            parameters.Add("@UserId", model.UserId, DbType.Int64);
+            parameters.Add("@AppFormId", model.AppFormId, DbType.Int32);
+            parameters.Add("@DocumentId", model.DocumentId, DbType.Int64);
+            parameters.Add("@FileKey", model.fileKey,DbType.String);
+            parameters.Add("@DocBase64", model.docBase64, DbType.String);
+            parameters.Add("@DocExtn", model.docExtn, DbType.String);
+            parameters.Add("@DocType", model.docType, DbType.String);
+            parameters.Add("@IsBase64", model.isBase64, DbType.Boolean);
+            parameters.Add("@OriginalName", model.originalName, DbType.String);
+            parameters.Add("@UpdatedName", model.updatedName, DbType.String);
+            parameters.Add("@FilePath", model.filePath, DbType.String);
+            var result = await this._dapperConnection.InsertAsync<ExcuteInsertUpdate>(
+           "dbo.SP_SaveForm1_Enclosure",
+             parameters,
+           commandType: CommandType.StoredProcedure);
+            return result.Result;
+        }
+        public async Task<EnclosureDocumentDownload> DownloadEnclosureAsync(long appId, long userId, long documentId,int AppFormId)
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add("@AppId", appId, DbType.Int64);
+            parameters.Add("@UserId", userId, DbType.Int64);
+            parameters.Add("@DocumentId", documentId, DbType.Int64);
+            parameters.Add("@AppFormId", AppFormId, DbType.Int32);
+            var result = await this._dapperConnection.GetAsync<EnclosureDocumentDownload>(
+            "dbo.SP_GetEnclosureDocument",
+            parameters,
+            commandType: CommandType.StoredProcedure);
+            return result;
         }
         #endregion
     }
